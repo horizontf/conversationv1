@@ -289,7 +289,7 @@ export default function GameScreen({
         if (prev.setAside.includes(cardGlobalIndex)) return prev;
         const cat = categories.find((c) => c.id === prev.questions[cardGlobalIndex]?.categoryId);
         const pts = cat && prev.flippedGlobalIndexes.includes(cardGlobalIndex)
-          ? getQuestionPoints(cat, prev.questions[cardGlobalIndex].questionIndex)
+          ? getQuestionPoints(cat, prev.questions[cardGlobalIndex]!.questionIndex)
           : 0;
         return {
           ...prev,
@@ -444,13 +444,13 @@ export default function GameScreen({
               } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`}
               onClick={handleCardTap}
               onTouchStart={(e) => {
-                const t = e.touches[0];
+                const t = e.touches[0]!;
                 touchStartRef.current = { x: t.clientX, y: t.clientY };
               }}
               onTouchEnd={(e) => {
                 const start = touchStartRef.current;
                 if (!start || sweepAnim) return;
-                const t = e.changedTouches[0];
+                const t = e.changedTouches[0]!;
                 const dx = t.clientX - start.x;
                 const dy = t.clientY - start.y;
                 touchStartRef.current = null;
