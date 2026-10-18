@@ -1,4 +1,4 @@
-import { Layers, Play, RotateCcw, Settings, LogOut, Sparkles, FolderOpen, Image, HeartPulse } from 'lucide-react';
+import { Layers, Play, RotateCcw, Settings, LogOut, Sparkles, FolderOpen, Image } from 'lucide-react';
 import ShellFanIcon from './ShellFanIcon';
 import type { CardMenu } from '@/types';
 import { EMOTIONS_MENU_ID } from '@/emotionData';
@@ -24,6 +24,8 @@ export default function HomeScreen({
   onMenu,
   onBackgrounds,
 }: HomeScreenProps) {
+  const emotionsMenu = menus.find((m) => m.id === EMOTIONS_MENU_ID);
+  const otherMenus = menus.filter((m) => m.id !== EMOTIONS_MENU_ID);
   return (
     <div className="screen-enter relative min-h-screen overflow-hidden flex flex-col items-center justify-center px-6 safe-top safe-bottom">
       {/* Animated background orbs */}
@@ -51,26 +53,33 @@ export default function HomeScreen({
       </div>
 
       {/* Menu buttons */}
-      <div className="relative z-10 w-full max-w-sm space-y-3">
+      <div className="relative z-10 w-full max-w-sm space-y-3 flex flex-col items-center">
         <MenuButton
           icon={<Play className="w-5 h-5" />}
-          label="Új játék"
+          label="Kérdések"
           onClick={onNewGame}
           primary
         />
+        {emotionsMenu && (
+          <MenuButton
+            icon={<Play className="w-5 h-5" />}
+            label={emotionsMenu.name}
+            onClick={() => onMenu(emotionsMenu)}
+            primary
+          />
+        )}
         <MenuButton
           icon={<RotateCcw className="w-5 h-5" />}
           label="Folytatás"
           onClick={onContinue}
           disabled={!hasSaved}
         />
-        {menus.map((menu) => (
+        {otherMenus.map((menu) => (
           <MenuButton
             key={menu.id}
-            icon={menu.id === EMOTIONS_MENU_ID ? <HeartPulse className="w-5 h-5" /> : <FolderOpen className="w-5 h-5" />}
+            icon={<FolderOpen className="w-5 h-5" />}
             label={menu.name}
             onClick={() => onMenu(menu)}
-            accent={menu.id === EMOTIONS_MENU_ID}
           />
         ))}
         <MenuButton
@@ -114,7 +123,7 @@ function MenuButton({ icon, label, onClick, primary, subtle, accent, disabled }:
       onClick={onClick}
       disabled={disabled}
       className={`
-        w-full flex items-center gap-4 px-5 py-4 rounded-2xl font-medium text-base
+        w-1/2 flex items-center gap-4 px-5 py-4 rounded-2xl font-medium text-base
         transition-all duration-200 active:scale-[0.97]
         ${primary
           ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25 hover:shadow-xl hover:shadow-amber-500/30'
