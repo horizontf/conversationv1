@@ -125,7 +125,7 @@ export default function GameScreen({
   const advanceRecordingDiscard = useCallback(() => {
     setState((prev) => {
       if (prev.currentCardIndex >= totalCards) return prev;
-      const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex];
+      const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex] as number;
       const wasFlipped = prev.flippedGlobalIndexes.includes(cardGlobalIndex);
       const setAside = !wasFlipped && !prev.setAside.includes(cardGlobalIndex)
         ? [...prev.setAside, cardGlobalIndex]
@@ -226,7 +226,7 @@ export default function GameScreen({
   const toggleFavorite = useCallback(() => {
     setState((prev) => {
       if (prev.currentCardIndex >= totalCards) return prev;
-      const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex];
+      const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex] as number;
       const favorites = new Set(prev.favorites);
       if (favorites.has(cardGlobalIndex)) favorites.delete(cardGlobalIndex);
       else favorites.add(cardGlobalIndex);
@@ -238,7 +238,7 @@ export default function GameScreen({
     if (deckEmpty) return;
     playCardFlip();
     setState((prev) => {
-      const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex];
+      const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex] as number;
       const newFlipped = !prev.isFlipped;
       if (newFlipped) {
         setHasFlipped(true);
@@ -285,7 +285,7 @@ export default function GameScreen({
     }
     runSweep('up', () => {
       setState((prev) => {
-        const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex];
+        const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex] as number;
         if (prev.setAside.includes(cardGlobalIndex)) return prev;
         const cat = categories.find((c) => c.id === prev.questions[cardGlobalIndex]?.categoryId);
         const pts = cat && prev.flippedGlobalIndexes.includes(cardGlobalIndex)
