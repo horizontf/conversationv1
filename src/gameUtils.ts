@@ -29,7 +29,7 @@ export function buildQuestionPool(
         question: q,
         questionIndex: idx,
         imageUrl: cat.images?.[idx] as string | undefined,
-        gameType: cat.gameType,
+        gameType: cat.gameType as GameType | undefined,
       });
     });
   }
