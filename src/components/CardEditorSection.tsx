@@ -247,7 +247,7 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
 
   function deleteMenu(menuId: string) {
     setLocalMenus((prev) => prev.filter((menu) => menu.id !== menuId));
-    setLocalCategories((prev) => prev.map((category): CardCategory => category.menuId === menuId ? { ...category, ...( { menuId: undefined } as { menuId?: string }) } : category));
+    setLocalCategories((prev) => prev.map((category): CardCategory => category.menuId === menuId ? { ...category, menuId: undefined as unknown as string } : category));
   }
 
   function handleSave() {

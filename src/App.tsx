@@ -230,7 +230,7 @@ export default function App() {
           initialMixMode={mixMode}
           onStart={handleStartNewGame}
           onBack={() => { setActiveMenuId(null); setScreen('home'); }}
-          title={activeMenuId ? menus.find((menu) => menu.id === activeMenuId)?.name ?? undefined : undefined}
+          title={activeMenuId ? menus.find((menu) => menu.id === activeMenuId)?.name as string | undefined : undefined}
         />
       )}
 

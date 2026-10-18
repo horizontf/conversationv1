@@ -28,7 +28,7 @@ export function buildQuestionPool(
         categoryId: cat.id,
         question: q,
         questionIndex: idx,
-        imageUrl: cat.images?.[idx] as string | undefined,
+        imageUrl: cat.images?.[idx] as unknown as string | undefined,
         gameType: cat.gameType as GameType | undefined,
       });
     });
