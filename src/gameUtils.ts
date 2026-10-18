@@ -1,4 +1,4 @@
-import type { CardCategory, PoolQuestion } from './types';
+import type { CardCategory, GameType, PoolQuestion } from './types';
 import { DEFAULT_CATEGORIES } from './defaultData';
 import { EMOTION_CATEGORIES } from './emotionData';
 import { loadCategories, loadFavoriteEntries, type FavoriteEntry } from './storage';

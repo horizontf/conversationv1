@@ -20,7 +20,7 @@ const COLOR_OPTIONS = [
 
 interface CategoryCardProps {
   cat: CardCategory;
-  menuName?: string;
+  menuName?: string | undefined;
   advancedUnlocked: boolean;
   localMenus: CardMenu[];
   expanded: boolean;
