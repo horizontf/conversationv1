@@ -9,7 +9,7 @@ interface NewGameScreenProps {
   initialMixMode: MixMode;
   onStart: (selectedIds: string[], mixMode: MixMode) => void;
   onBack: () => void;
-  title?: string;
+  title?: string | undefined;
 }
 
 export default function NewGameScreen({
