@@ -86,8 +86,8 @@ export default function GameScreen({
     onStateChange(state);
   }, [state, onStateChange]);
 
-  const currentQuestion = deckEmpty ? undefined : state.questions[state.cardOrder[state.currentCardIndex]];
-  const currentCardGlobalIndexEarly = deckEmpty ? -1 : state.cardOrder[state.currentCardIndex];
+  const currentQuestion = deckEmpty ? undefined : state.questions[state.cardOrder[state.currentCardIndex] as number];
+  const currentCardGlobalIndexEarly = deckEmpty ? -1 : (state.cardOrder[state.currentCardIndex] as number);
   const currentCategory = currentQuestion
     ? (state.favorites.includes(currentCardGlobalIndexEarly)
       ? { id: FAVORITES_CATEGORY_ID, name: FAVORITES_CATEGORY_NAME, color: FAVORITES_CATEGORY_COLOR, questions: [] }
@@ -156,7 +156,7 @@ export default function GameScreen({
   const goPrevAnimated = useCallback(() => {
     if (drawLocked || sweepAnim) return;
     if (state.currentCardIndex <= 0) return;
-    const targetIdx = state.cardOrder[state.currentCardIndex - 1];
+    const targetIdx = state.cardOrder[state.currentCardIndex - 1] as number;
     if (!state.flippedGlobalIndexes.includes(targetIdx)) return;
     runSweep('left', () => {
       setState((prev) => ({
@@ -340,7 +340,7 @@ export default function GameScreen({
   const doneCount = Math.max(0, state.currentCardIndex - discardCount);
   const deckCount = Math.max(0, totalCards - state.currentCardIndex - 1);
 
-  const currentCardGlobalIndex = deckEmpty ? -1 : state.cardOrder[state.currentCardIndex];
+  const currentCardGlobalIndex = deckEmpty ? -1 : (state.cardOrder[state.currentCardIndex] as number);
   const isFavorite = !deckEmpty && state.favorites.includes(currentCardGlobalIndex);
 
   useEffect(() => {
