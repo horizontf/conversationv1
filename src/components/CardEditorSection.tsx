@@ -221,7 +221,7 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
   function saveEditCat() {
     if (!editingCatId || !editCatName.trim()) return;
     const nextMenuId = editCatMenuId || undefined;
-    setLocalCategories((prev) => prev.map((c) => c.id === editingCatId ? { ...c, name: editCatName.trim(), color: editCatColor as string, menuId: nextMenuId } : c));
+    setLocalCategories((prev) => prev.map((c): CardCategory => c.id === editingCatId ? { ...c, name: editCatName.trim(), color: editCatColor as string, ...(nextMenuId ? { menuId: nextMenuId } : {}) } : c));
     setLocalMenus((prev) => prev.map((menu) => ({
       ...menu,
       categoryIds: nextMenuId === menu.id
@@ -247,7 +247,7 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
 
   function deleteMenu(menuId: string) {
     setLocalMenus((prev) => prev.filter((menu) => menu.id !== menuId));
-    setLocalCategories((prev) => prev.map((category): CardCategory => category.menuId === menuId ? { ...category, menuId: undefined } : category));
+    setLocalCategories((prev) => prev.map((category): CardCategory => category.menuId === menuId ? { ...category, ...( { menuId: undefined } as { menuId?: string }) } : category));
   }
 
   function handleSave() {
