@@ -9,7 +9,9 @@ export function shuffleArray(array: number[]): number[] {
   const arr = [...array];
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+    const tmp = arr[i] as number;
+    arr[i] = arr[j] as number;
+    arr[j] = tmp;
   }
   return arr;
 }
@@ -26,7 +28,7 @@ export function buildQuestionPool(
         categoryId: cat.id,
         question: q,
         questionIndex: idx,
-        imageUrl: cat.images?.[idx],
+        imageUrl: cat.images?.[idx] as string | undefined,
         gameType: cat.gameType,
       });
     });
