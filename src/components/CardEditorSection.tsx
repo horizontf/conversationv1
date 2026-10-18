@@ -185,7 +185,7 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
     const name = newCatName.trim();
     if (!name) return;
     const id = 'cat_' + Date.now();
-    setLocalCategories((prev) => [...prev, { id, name, color: newCatColor, questions: [], questionPoints: [], ...(newCatMenuId ? { menuId: newCatMenuId } : {}) }]);
+    setLocalCategories((prev) => [...prev, { id, name, color: newCatColor as string, questions: [], questionPoints: [], ...(newCatMenuId ? { menuId: newCatMenuId } : {}) }]);
     if (newCatMenuId) {
       setLocalMenus((prev) => prev.map((menu) => menu.id === newCatMenuId ? { ...menu, categoryIds: [...menu.categoryIds, id] } : menu));
     }
@@ -221,7 +221,7 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
   function saveEditCat() {
     if (!editingCatId || !editCatName.trim()) return;
     const nextMenuId = editCatMenuId || undefined;
-    setLocalCategories((prev) => prev.map((c) => c.id === editingCatId ? { ...c, name: editCatName.trim(), color: editCatColor, menuId: nextMenuId } : c));
+    setLocalCategories((prev) => prev.map((c) => c.id === editingCatId ? { ...c, name: editCatName.trim(), color: editCatColor as string, menuId: nextMenuId } : c));
     setLocalMenus((prev) => prev.map((menu) => ({
       ...menu,
       categoryIds: nextMenuId === menu.id
@@ -234,7 +234,7 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
   function addMenu() {
     const name = newMenuName.trim();
     if (!name) return;
-    setLocalMenus((prev) => [...prev, { id: 'menu_' + Date.now(), name, color: newMenuColor, categoryIds: [] }]);
+    setLocalMenus((prev) => [...prev, { id: 'menu_' + Date.now(), name, color: newMenuColor as string, categoryIds: [] }]);
     setNewMenuName('');
     setNewMenuColor(COLOR_OPTIONS[1]);
   }
@@ -247,7 +247,7 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
 
   function deleteMenu(menuId: string) {
     setLocalMenus((prev) => prev.filter((menu) => menu.id !== menuId));
-    setLocalCategories((prev) => prev.map((category) => category.menuId === menuId ? { ...category, menuId: undefined } : category));
+    setLocalCategories((prev) => prev.map((category) => category.menuId === menuId ? { ...category, menuId: undefined } as CardCategory : category));
   }
 
   function handleSave() {
