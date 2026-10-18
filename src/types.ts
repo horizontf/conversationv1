@@ -43,8 +43,8 @@ export interface PoolQuestion {
   categoryId: CategoryId;
   question: string;
   questionIndex: number;
-  imageUrl?: string;
-  gameType?: GameType;
+  imageUrl?: string | undefined;
+  gameType?: GameType | undefined;
 }
 
 export interface GameState {
