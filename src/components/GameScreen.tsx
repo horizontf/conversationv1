@@ -1,0 +1,711 @@
+import { useState, useEffect, useCallback, useRef } from 'react';
+import {
+  ArrowLeft,
+  Hand,
+  Home,
+  Hourglass,
+  Layers,
+} from 'lucide-react';
+import ShellFanIcon from './ShellFanIcon';
+import type { CardCategory, GameState } from '../types';
+import { shuffleArray, getCategoryById, darkenColor, getQuestionPoints } from '../gameUtils';
+import { loadFavoriteEntries } from '../storage';
+import { BACKGROUNDS } from '../backgrounds';
+import { playCardFlip, playShuffleSpin } from '../sounds';
+
+export const FAVORITES_CATEGORY_ID = '__favorites__';
+export const FAVORITES_CATEGORY_NAME = 'Kedvencek';
+export const FAVORITES_CATEGORY_COLOR = '#fb7185';
+
+interface GameScreenProps {
+  categories: CardCategory[];
+  initialState: GameState;
+  onBack: () => void;
+  onHome: () => void;
+  onStateChange: (state: GameState) => void;
+  mixMode: 'button' | 'manual';
+  freshGame: boolean;
+  drawDelay: number;
+  activeBackgroundId: string | null;
+  totalPoints: number;
+}
+
+export default function GameScreen({
+  categories,
+  initialState,
+  onBack,
+  onHome,
+  onStateChange,
+  freshGame,
+  drawDelay,
+  activeBackgroundId,
+  totalPoints,
+}: GameScreenProps) {
+  const [state, setState] = useState<GameState>(initialState);
+  const [shuffleAnim, setShuffleAnim] = useState(false);
+  const [hasFlipped, setHasFlipped] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(drawDelay);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [shakeAnim, setShakeAnim] = useState(false);
+  const [sweepAnim, setSweepAnim] = useState<'left' | 'right' | 'up' | null>(null);
+  const [dealAnim, setDealAnim] = useState<'left' | 'right' | null>(null);
+  const [shakeHint, setShakeHint] = useState(false);
+  const [zeroShake, setZeroShake] = useState(false);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const savedFavoriteCount = useState(() => loadFavoriteEntries().length)[0];
+  const questionBoxRef = useRef<HTMLDivElement | null>(null);
+  const [questionOverflows, setQuestionOverflows] = useState(false);
+
+  const isEmotionsGame = state.gameType === 'emotions';
+  const totalCards = state.cardOrder.length;
+  const deckEmpty = state.currentCardIndex >= totalCards;
+  const drawLocked = timerRunning && secondsLeft > 0;
+
+  const canShuffle = freshGame && !hasFlipped;
+  const canShuffleRef = useRef(canShuffle);
+  canShuffleRef.current = canShuffle;
+
+  useEffect(() => {
+    if (!timerRunning || secondsLeft <= 0) return;
+    const timer = setInterval(() => {
+      setSecondsLeft((s) => (s <= 1 ? 0 : s - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [timerRunning, secondsLeft]);
+
+  // Only start the timer for cards that have NOT been flipped before (first reveal).
+  // Recalled cards (already in flippedGlobalIndexes) skip the timer.
+  const maybeStartTimer = useCallback((cardGlobalIndex: number) => {
+    if (drawDelay > 0 && !state.flippedGlobalIndexes.includes(cardGlobalIndex)) {
+      setSecondsLeft(drawDelay);
+      setTimerRunning(true);
+    }
+  }, [drawDelay, state.flippedGlobalIndexes]);
+
+  useEffect(() => {
+    onStateChange(state);
+  }, [state, onStateChange]);
+
+  const currentQuestion = deckEmpty ? undefined : state.questions[state.cardOrder[state.currentCardIndex] as number];
+  const currentCardGlobalIndexEarly = deckEmpty ? -1 : (state.cardOrder[state.currentCardIndex] as number);
+  const currentCategory = currentQuestion
+    ? (state.favorites.includes(currentCardGlobalIndexEarly)
+      ? { id: FAVORITES_CATEGORY_ID, name: FAVORITES_CATEGORY_NAME, color: FAVORITES_CATEGORY_COLOR, questions: [] }
+      : getCategoryById(categories, currentQuestion.categoryId))
+    : undefined;
+
+  const cardNumber = Math.min(state.currentCardIndex + 1, totalCards);
+
+  const triggerZeroShake = useCallback(() => {
+    setZeroShake(true);
+    setTimeout(() => setZeroShake(false), 600);
+  }, []);
+
+  const shakeCard = useCallback(() => {
+    setShakeAnim(true);
+    setTimeout(() => setShakeAnim(false), 400);
+  }, []);
+
+  const runSweep = useCallback((direction: 'left' | 'up', action: () => void, dealFrom: 'left' | 'right' | null = direction === 'up' ? null : direction) => {
+    if (drawLocked || sweepAnim) return;
+    playCardFlip();
+    setSweepAnim(direction);
+    setTimeout(() => {
+      action();
+      setSweepAnim(null);
+      if (dealFrom) {
+        setDealAnim(dealFrom);
+        setTimeout(() => setDealAnim(null), 320);
+      }
+    }, 360);
+  }, [drawLocked, sweepAnim]);
+
+  // Advance to the next card (or empty state). Records a non-flipped card as setAside
+  // only if it wasn't already flipped — matches the "must flip before discard" rule.
+  const advanceRecordingDiscard = useCallback(() => {
+    setState((prev) => {
+      if (prev.currentCardIndex >= totalCards) return prev;
+      const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex] as number;
+      const wasFlipped = prev.flippedGlobalIndexes.includes(cardGlobalIndex);
+      const setAside = !wasFlipped && !prev.setAside.includes(cardGlobalIndex)
+        ? [...prev.setAside, cardGlobalIndex]
+        : prev.setAside;
+      return {
+        ...prev,
+        setAside,
+        currentCardIndex: prev.currentCardIndex + 1,
+        isFlipped: false,
+      };
+    });
+    setTimerRunning(false);
+  }, [totalCards]);
+
+  const drawFromDeck = useCallback(() => {
+    if (sweepAnim) return;
+    if (deckEmpty) {
+      triggerZeroShake();
+      return;
+    }
+    if (drawLocked) {
+      shakeCard();
+      return;
+    }
+    runSweep('left', advanceRecordingDiscard, 'right');
+  }, [deckEmpty, drawLocked, sweepAnim, runSweep, advanceRecordingDiscard, triggerZeroShake]);
+
+  const goPrevAnimated = useCallback(() => {
+    if (drawLocked || sweepAnim) return;
+    if (state.currentCardIndex <= 0) return;
+    const targetIdx = state.cardOrder[state.currentCardIndex - 1] as number;
+    if (!state.flippedGlobalIndexes.includes(targetIdx)) return;
+    runSweep('left', () => {
+      setState((prev) => ({
+        ...prev,
+        currentCardIndex: Math.max(prev.currentCardIndex - 1, 0),
+        isFlipped: true,
+      }));
+      setTimerRunning(false);
+    }, 'left');
+  }, [drawLocked, sweepAnim, runSweep, state]);
+
+  const doShuffle = useCallback(() => {
+    if (!canShuffleRef.current) return;
+    setShuffleAnim(true);
+    playShuffleSpin(2);
+    setTimeout(() => setShuffleAnim(false), 2000);
+    setState((prev) => ({
+      ...prev,
+      cardOrder: shuffleArray(Array.from({ length: prev.questions.length }, (_, i) => i)),
+      currentCardIndex: 0,
+      isFlipped: false,
+    }));
+    setTimerRunning(false);
+  }, []);
+
+  const [shuffleMode, setShuffleMode] = useState<'button' | 'shake'>('button');
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const holdProgressRef = useRef(false);
+
+  const handleShufflePressStart = useCallback(() => {
+    if (!canShuffle) return;
+    holdProgressRef.current = false;
+    holdTimerRef.current = setTimeout(() => {
+      holdProgressRef.current = true;
+      setShuffleMode((m) => (m === 'button' ? 'shake' : 'button'));
+    }, 3000);
+  }, [canShuffle]);
+
+  const handleShufflePressEnd = useCallback(() => {
+    if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+    if (holdProgressRef.current) return;
+    if (!canShuffle) return;
+    if (shuffleMode === 'button') {
+      doShuffle();
+    } else {
+      setShakeHint(true);
+      setTimeout(() => setShakeHint(false), 1500);
+    }
+  }, [canShuffle, shuffleMode, doShuffle]);
+
+  useEffect(() => {
+    if (shuffleMode !== 'shake' || !canShuffle) return;
+    let lastFire = 0;
+    function onMotion(e: DeviceMotionEvent) {
+      const acc = e.accelerationIncludingGravity;
+      if (!acc) return;
+      const magnitude = Math.sqrt((acc.x ?? 0) ** 2 + (acc.y ?? 0) ** 2 + (acc.z ?? 0) ** 2);
+      if (magnitude > 25 && Date.now() - lastFire > 1200) {
+        lastFire = Date.now();
+        doShuffle();
+      }
+    }
+    window.addEventListener('devicemotion', onMotion);
+    return () => window.removeEventListener('devicemotion', onMotion);
+  }, [shuffleMode, canShuffle, doShuffle]);
+
+  const toggleFavorite = useCallback(() => {
+    setState((prev) => {
+      if (prev.currentCardIndex >= totalCards) return prev;
+      const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex] as number;
+      const favorites = new Set(prev.favorites);
+      if (favorites.has(cardGlobalIndex)) favorites.delete(cardGlobalIndex);
+      else favorites.add(cardGlobalIndex);
+      return { ...prev, favorites: Array.from(favorites) };
+    });
+  }, [totalCards]);
+
+  const toggleFlip = useCallback(() => {
+    if (deckEmpty) return;
+    playCardFlip();
+    setState((prev) => {
+      const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex] as number;
+      const newFlipped = !prev.isFlipped;
+      if (newFlipped) {
+        setHasFlipped(true);
+        // Start timer only on first-ever flip of this card (not on recalls)
+        if (drawDelay > 0 && !prev.flippedGlobalIndexes.includes(cardGlobalIndex)) {
+          setSecondsLeft(drawDelay);
+          setTimerRunning(true);
+        } else {
+          setTimerRunning(false);
+        }
+        if (!prev.flippedGlobalIndexes.includes(cardGlobalIndex)) {
+          const cat = categories.find((c) => c.id === prev.questions[cardGlobalIndex]?.categoryId);
+          const pts = cat && prev.questions[cardGlobalIndex] && !prev.favorites.includes(cardGlobalIndex)
+            ? getQuestionPoints(cat, prev.questions[cardGlobalIndex].questionIndex)
+            : 0;
+          return {
+            ...prev,
+            isFlipped: newFlipped,
+            pointsEarned: prev.pointsEarned + pts,
+            flippedGlobalIndexes: [...prev.flippedGlobalIndexes, cardGlobalIndex],
+          };
+        }
+      } else {
+        setTimerRunning(false);
+      }
+      return { ...prev, isFlipped: newFlipped };
+    });
+  }, [categories, drawDelay, deckEmpty]);
+
+  // Discard (Dobott): requires the card to be flipped first.
+  const discardCurrent = useCallback(() => {
+    if (sweepAnim) return;
+    if (deckEmpty) {
+      triggerZeroShake();
+      return;
+    }
+    if (!state.isFlipped) {
+      shakeCard();
+      return;
+    }
+    if (drawLocked) {
+      shakeCard();
+      return;
+    }
+    runSweep('up', () => {
+      setState((prev) => {
+        const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex] as number;
+        if (prev.setAside.includes(cardGlobalIndex)) return prev;
+        const cat = categories.find((c) => c.id === prev.questions[cardGlobalIndex]?.categoryId);
+        const pts = cat && prev.flippedGlobalIndexes.includes(cardGlobalIndex)
+          ? getQuestionPoints(cat, prev.questions[cardGlobalIndex]!.questionIndex)
+          : 0;
+        return {
+          ...prev,
+          setAside: [...prev.setAside, cardGlobalIndex],
+          pointsEarned: Math.max(0, prev.pointsEarned - pts),
+          currentCardIndex: prev.currentCardIndex + 1,
+          isFlipped: false,
+        };
+      });
+      setTimerRunning(false);
+    });
+  }, [sweepAnim, deckEmpty, state.isFlipped, drawLocked, runSweep, categories, triggerZeroShake, shakeCard]);
+
+  const markDone = useCallback(() => {
+    if (sweepAnim) return;
+    if (deckEmpty) {
+      triggerZeroShake();
+      return;
+    }
+    if (!state.isFlipped) {
+      shakeCard();
+      return;
+    }
+    if (drawLocked) {
+      shakeCard();
+      return;
+    }
+    runSweep('left', advanceRecordingDiscard, 'left');
+  }, [sweepAnim, deckEmpty, state.isFlipped, drawLocked, runSweep, advanceRecordingDiscard, triggerZeroShake, shakeCard]);
+
+  const handleLeftSweep = useCallback(() => {
+    drawFromDeck();
+  }, [drawFromDeck]);
+
+  const handleRightSweep = useCallback(() => {
+    markDone();
+  }, [markDone]);
+
+  const handleUpSweep = useCallback(() => {
+    discardCurrent();
+  }, [discardCurrent]);
+
+  const currentPoints = currentQuestion && currentCategory
+    ? getQuestionPoints(currentCategory, currentQuestion.questionIndex)
+    : 0;
+
+  const discardCount = state.setAside.length;
+  const doneCount = Math.max(0, state.currentCardIndex - discardCount);
+  const deckCount = Math.max(0, totalCards - state.currentCardIndex - 1);
+
+  const currentCardGlobalIndex = deckEmpty ? -1 : (state.cardOrder[state.currentCardIndex] as number);
+  const isFavorite = !deckEmpty && state.favorites.includes(currentCardGlobalIndex);
+
+  useEffect(() => {
+    if (!state.isFlipped || deckEmpty) {
+      setQuestionOverflows(false);
+      return;
+    }
+    const el = questionBoxRef.current;
+    if (!el) return;
+    setQuestionOverflows(false);
+    requestAnimationFrame(() => {
+      setQuestionOverflows(el.scrollHeight > el.clientHeight + 1);
+    });
+  }, [state.isFlipped, currentCardGlobalIndex, deckEmpty]);
+
+  const catColor = currentCategory?.color ?? (isEmotionsGame ? '#f43f5e' : '#f59e0b');
+  const backColor = darkenColor(catColor, 0.5);
+
+  const activeBg = BACKGROUNDS.find((b) => b.id === activeBackgroundId);
+  const backStyle: React.CSSProperties = activeBg
+    ? activeBg.kind === 'photo'
+      ? { backgroundImage: activeBg.css, backgroundSize: 'cover', backgroundPosition: 'center', border: `2px solid ${backColor}` }
+      : { background: activeBg.css, border: `2px solid ${backColor}` }
+    : { backgroundColor: '#94a3b8', border: `2px solid ${backColor}` };
+
+  const handleCardTap = useCallback(() => {
+    toggleFlip();
+  }, [toggleFlip]);
+
+  return (
+    <div className="screen-enter relative min-h-screen flex flex-col safe-top safe-bottom">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800/50">
+        <button
+          onClick={onBack}
+          className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 active:scale-90 transition-transform"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <div className="flex flex-col items-center">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-semibold text-slate-200">
+              {deckEmpty ? totalCards : cardNumber} / {totalCards}
+            </span>
+            {drawLocked && (
+              <span className="text-[10px] text-slate-600 flex items-center gap-0.5">
+                <Hourglass className="w-2.5 h-2.5" />
+                {secondsLeft}s
+              </span>
+            )}
+            <span className="text-[17px] font-bold text-sky-400 flex items-center gap-0.5">
+              <ShellFanIcon className="w-6 h-6 text-amber-400/80" />
+              {totalPoints}
+            </span>
+          </div>
+        </div>
+        <button
+          onClick={onHome}
+          className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 active:scale-90 transition-transform"
+        >
+          <Home className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Deck icons row */}
+      <div className="flex items-center justify-between px-8 pt-5 pb-2">
+        <DeckIcon
+          icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
+          label="Kész"
+          count={doneCount}
+          onClick={goPrevAnimated}
+          tone="emerald"
+        />
+        <DeckIcon
+          icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
+          label="Dobott"
+          count={discardCount}
+          onClick={discardCurrent}
+          tone="rose"
+        />
+        <DeckIcon
+          icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
+          label="Pakli"
+          count={deckCount}
+          onClick={drawFromDeck}
+          tone="amber"
+        />
+      </div>
+
+      {/* Card area */}
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-2">
+        {deckEmpty ? (
+          <div className={`flex flex-col items-center justify-center ${zeroShake ? 'zero-shake-anim' : ''}`}>
+            <span className="text-[10rem] font-bold text-slate-700 leading-none select-none">0</span>
+          </div>
+        ) : (
+          <div className="card-perspective w-full max-w-[300px]" style={{ aspectRatio: '5/8' }}>
+            <div
+              className={`card-inner relative w-full h-full ${state.isFlipped ? 'flipped' : ''} ${shuffleAnim ? 'shuffling shuffle-anim' : ''} ${shakeAnim ? 'shake-anim' : ''} ${
+                sweepAnim === 'left' ? 'sweep-left-anim' : sweepAnim === 'up' ? 'sweep-up-anim' : ''
+              } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`}
+              onClick={handleCardTap}
+              onTouchStart={(e) => {
+                const t = e.touches[0]!;
+                touchStartRef.current = { x: t.clientX, y: t.clientY };
+              }}
+              onTouchEnd={(e) => {
+                const start = touchStartRef.current;
+                if (!start || sweepAnim) return;
+                const t = e.changedTouches[0]!;
+                const dx = t.clientX - start.x;
+                const dy = t.clientY - start.y;
+                touchStartRef.current = null;
+                if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+                  if (dx < 0) handleLeftSweep();
+                  else handleRightSweep();
+                } else if (dy < -60 && Math.abs(dy) > Math.abs(dx)) {
+                  handleUpSweep();
+                }
+              }}
+            >
+              {/* Card back (shown when not flipped) */}
+              {isEmotionsGame ? (
+                <div
+                  className="card-face card-front-face rounded-3xl overflow-hidden cursor-pointer"
+                  style={{ border: `2px solid ${backColor}` }}
+                >
+                  {currentQuestion?.imageUrl && (
+                    <img
+                      src={currentQuestion.imageUrl}
+                      alt=""
+                      className="w-full h-full object-cover"
+                      draggable={false}
+                    />
+                  )}
+                </div>
+              ) : (
+                <div
+                  className="card-face card-front-face rounded-3xl flex flex-col items-center justify-center cursor-pointer overflow-hidden"
+                  style={backStyle}
+                >
+                  <svg
+                    className="absolute inset-0 w-full h-full opacity-[0.18]"
+                    viewBox="0 0 200 280"
+                    fill="none"
+                    preserveAspectRatio="xMidYMid meet"
+                  >
+                    <circle cx="100" cy="140" r="90" stroke={backColor} strokeWidth="2" />
+                    <circle cx="100" cy="140" r="70" stroke={backColor} strokeWidth="2" />
+                    <circle cx="100" cy="140" r="50" stroke={backColor} strokeWidth="2" />
+                    <circle cx="100" cy="140" r="30" stroke={backColor} strokeWidth="2" />
+                    <circle cx="100" cy="140" r="10" stroke={backColor} strokeWidth="2" />
+                    <path d="M20 60 Q100 20 180 60" stroke={backColor} strokeWidth="1.5" fill="none" />
+                    <path d="M20 220 Q100 260 180 220" stroke={backColor} strokeWidth="1.5" fill="none" />
+                    <path d="M40 40 L160 40" stroke={backColor} strokeWidth="1" />
+                    <path d="M40 240 L160 240" stroke={backColor} strokeWidth="1" />
+                  </svg>
+                  <div className="relative z-10 flex flex-col items-center">
+                    <p className="text-slate-600 text-xs mt-3">Koppints a felfordításhoz</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Card front (shown when flipped) */}
+              {isEmotionsGame ? (
+                <div
+                  className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-8 cursor-pointer overflow-hidden"
+                  style={{ border: `2px solid ${catColor}` }}
+                >
+                  <div className="w-full flex flex-col items-center justify-center gap-6">
+                    <div
+                      ref={questionBoxRef}
+                      className={`w-full text-center leading-tight text-slate-100 ${
+                        questionOverflows ? 'text-lg font-normal overflow-y-auto no-scrollbar max-h-[60%]' : 'text-4xl font-bold'
+                      }`}
+                    >
+                      {currentQuestion?.question ?? ''}
+                    </div>
+                    {currentPoints > 0 && (
+                      <div className="flex items-center gap-1.5 text-amber-400">
+                        <ShellFanIcon className="w-8 h-8" />
+                        <span className="text-3xl font-bold">{currentPoints}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-8 cursor-pointer overflow-hidden"
+                  style={{ border: `2px solid ${currentCategory ? currentCategory.color : '#f59e0b'}` }}
+                >
+                  <div
+                    className="absolute top-0 left-0 right-0 h-1.5"
+                    style={{ backgroundColor: currentCategory?.color ?? '#f59e0b' }}
+                  />
+                  <div className="absolute top-4 left-4 w-2 h-2 rounded-full" style={{ backgroundColor: currentCategory?.color ?? '#f59e0b' }} />
+                  <div className="absolute bottom-4 right-4 w-2 h-2 rounded-full" style={{ backgroundColor: currentCategory?.color ?? '#f59e0b' }} />
+                  <p className="absolute top-4 right-4 text-xs font-medium uppercase tracking-wider text-right" style={{ color: currentCategory?.color ?? '#f59e0b' }}>
+                    {currentCategory?.name ?? ''}
+                    {currentPoints > 0 && (
+                      <span className="text-slate-400 normal-case inline-flex items-center gap-0.5">
+                        <ShellFanIcon className="w-6 h-6" /> {currentPoints}
+                      </span>
+                    )}
+                  </p>
+                  <div
+                    ref={questionBoxRef}
+                    className={`w-full text-center leading-relaxed text-slate-100 ${
+                      questionOverflows ? 'text-base font-normal overflow-y-auto no-scrollbar max-h-full' : 'text-2xl font-medium'
+                    }`}
+                  >
+                    {currentQuestion?.question ?? ''}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Progress dots */}
+        {!deckEmpty && (
+          <div className="flex items-center gap-1.5 mt-4">
+            {Array.from({ length: 10 }).map((_, i) => {
+              const filled = Math.round(((state.currentCardIndex + 1) / totalCards) * 10);
+              const isActive = i === filled - 1;
+              return (
+                <div
+                  key={i}
+                  className={`rounded-full transition-all ${isActive ? 'w-2 h-2 bg-amber-400' : i < filled ? 'w-1.5 h-1.5 bg-amber-400/50' : 'w-1.5 h-1.5 bg-slate-700'}`}
+                />
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Controls */}
+      <div className="px-4 py-3 border-t border-slate-800/50">
+        <div className="flex items-center justify-center gap-12 max-w-md mx-auto">
+          <ControlButton
+            icon={shuffleMode === 'button' ? <TapIcon className="w-7 h-7" /> : <ShakeIcon className="w-7 h-7" />}
+            label="Keverés"
+            onClick={handleShufflePressEnd}
+            onHoldStart={handleShufflePressStart}
+            onHoldEnd={handleShufflePressEnd}
+            disabled={!canShuffle}
+          />
+          <button
+            onClick={toggleFavorite}
+            disabled={!state.isFlipped || deckEmpty}
+            className={`flex flex-col items-center gap-1 transition-all active:scale-90 ${!state.isFlipped || deckEmpty ? 'opacity-30 cursor-not-allowed' : ''}`}
+            aria-label="Kedvencekhez adás"
+          >
+            <span className="relative w-[3.25rem] h-[3.25rem] flex items-center justify-center rounded-2xl border bg-slate-800/80 border-slate-700/50">
+              <svg viewBox="0 0 24 24" className="w-6 h-6">
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                  fill={isFavorite ? 'rgba(244,114,182,0.35)' : 'none'}
+                  stroke={isFavorite ? '#f9a8d4' : '#cbd5e1'}
+                  strokeWidth="1.8"
+                />
+              </svg>
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-[10px] font-bold text-rose-300">
+                {savedFavoriteCount}
+              </span>
+            </span>
+            <span className="text-[10px] text-slate-500 font-medium">Kedvenc</span>
+          </button>
+        </div>
+        {shakeHint && (
+          <p className="text-center text-[10px] text-amber-400/80 mt-1">Rázd meg a telefont a keveréshez!</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface ControlButtonProps {
+  icon: React.ReactNode;
+  label: string;
+  onClick: () => void;
+  onHoldStart?: () => void;
+  onHoldEnd?: () => void;
+  active?: boolean;
+  disabled?: boolean;
+  activeClassName?: string;
+}
+
+function ControlButton({ icon, label, onClick, onHoldStart, onHoldEnd, active, disabled, activeClassName }: ControlButtonProps) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <button
+        onClick={onClick}
+        onPointerDown={() => onHoldStart?.()}
+        onPointerUp={() => onHoldEnd?.()}
+        onPointerLeave={() => onHoldEnd?.()}
+        disabled={disabled}
+        className={`
+          w-[3.25rem] h-[3.25rem] flex items-center justify-center rounded-2xl border transition-all active:scale-90
+          ${active
+            ? (activeClassName ?? 'bg-rose-500/20 border-rose-500/50 text-rose-400')
+            : 'bg-slate-800/80 border-slate-700/50 text-slate-300 hover:bg-slate-700/80'
+          }
+          ${disabled ? 'opacity-30 cursor-not-allowed' : ''}
+        `}
+      >
+        {icon}
+      </button>
+      <span className="text-[10px] text-slate-500 font-medium">{label}</span>
+    </div>
+  );
+}
+
+interface DeckIconProps {
+  icon: React.ReactNode;
+  label: string;
+  showLabel?: boolean;
+  count: number;
+  onClick: () => void;
+  tone: 'emerald' | 'rose' | 'amber';
+}
+
+function DeckIcon({ icon, label, showLabel = true, count, onClick, tone }: DeckIconProps) {
+  const toneClasses = {
+    emerald: 'text-emerald-400/70 hover:text-emerald-300 border-emerald-500/20',
+    rose: 'text-rose-400/70 hover:text-rose-300 border-rose-500/20',
+    amber: 'text-amber-400/70 hover:text-amber-300 border-amber-500/20',
+  };
+  return (
+    <button
+      onClick={onClick}
+      className={`relative w-14 h-14 rounded-2xl border flex items-center justify-center transition-all active:scale-90 ${toneClasses[tone]}`}
+    >
+      {icon}
+      <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <span className="min-w-[21px] h-[21px] px-1 rounded-full bg-slate-900 flex items-center justify-center text-sm font-light text-slate-100">
+          {count}
+        </span>
+      </span>
+      {showLabel && (
+        <span className="absolute -bottom-4 text-[9px] text-slate-500 font-medium">{label}</span>
+      )}
+    </button>
+  );
+}
+
+function TapIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10 12.5V7a2 2 0 0 1 4 0v4.5" />
+      <path d="M14 11.5a1.5 1.5 0 0 1 3 0V15a5.5 5.5 0 0 1-5.5 5.5h-1A5.5 5.5 0 0 1 5 15v-1a1.5 1.5 0 0 1 3 0v-1.5h2" />
+      <path d="M9.2 5a2.8 2.8 0 0 1 5.6 0" />
+      <path d="M7.6 5a4.4 4.4 0 0 1 8.8 0" />
+    </svg>
+  );
+}
+
+function ShakeIcon({ className }: { className?: string }) {
+  return (
+    <span className={`relative inline-block ${className ?? ''}`}>
+      <Hand className="w-full h-full" strokeWidth={1.8} />
+      <svg className="absolute inset-0 w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+        <path d="M2.8 4.2c1.5 1 1.5 2.5 0 3.5" />
+        <path d="M21.2 15.8c1.5 1 1.5 2.5 0 3.5" />
+      </svg>
+    </span>
+  );
+}

@@ -1,0 +1,143 @@
+import { useState } from 'react';
+import { ArrowLeft, Check, Image, Sparkles } from 'lucide-react';
+import ShellFanIcon from './ShellFanIcon';
+import { BACKGROUNDS } from '@/backgrounds';
+import type { BackgroundItem } from '@/types';
+
+interface BackgroundsScreenProps {
+  points: number;
+  ownedIds: string[];
+  activeId: string | null;
+  onBuy: (item: BackgroundItem, priceOverride?: number) => void;
+  onSelect: (id: string | null) => void;
+  onBack: () => void;
+  prices: Record<string, number>;
+}
+
+export default function BackgroundsScreen({ points, ownedIds, activeId, onBuy, onSelect, onBack, prices }: BackgroundsScreenProps) {
+  const [flash, setFlash] = useState<string | null>(null);
+
+  function handleBuy(item: BackgroundItem) {
+    const owned = ownedIds.includes(item.id);
+    if (!owned && points < item.price) {
+      setFlash(item.id);
+      setTimeout(() => setFlash(null), 1200);
+      return;
+    }
+    if (!owned) onBuy(item);
+    onSelect(item.id);
+  }
+
+  return (
+    <div className="screen-enter relative min-h-screen flex flex-col safe-top safe-bottom">
+      {/* Header */}
+      <div className="flex items-center gap-3 px-4 py-4 border-b border-slate-800/50">
+        <button
+          onClick={onBack}
+          className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 active:scale-90 transition-transform"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <h2 className="text-xl font-bold flex-1">Háttér</h2>
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30">
+          <ShellFanIcon className="w-4 h-4 text-amber-400" />
+          <span className="text-sm font-bold text-amber-400">{points}</span>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-5">
+        <div className="flex items-start gap-2 mb-4 text-xs text-slate-500 leading-relaxed">
+          <Sparkles className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-amber-400/70" />
+          <p>A kártyákkal gyűjtött kagylókért új hátlapokat válthatsz be. A megvett hátlap bármikor újra kiválasztható.</p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          {/* Always-present original (default) card back option */}
+          <div
+            className={`rounded-2xl overflow-hidden border transition-all ${activeId === null ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-slate-700'}`}
+          >
+            <div className="relative aspect-[3/4] bg-slate-800 flex items-center justify-center">
+              <span className="text-slate-400 text-xs">Alap hátlap</span>
+              {activeId === null && (
+                <span className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded-md bg-amber-400 text-[10px] font-semibold text-slate-900">
+                  Aktív
+                </span>
+              )}
+            </div>
+            <div className="p-2.5 bg-slate-900/80 space-y-2">
+              <span className="text-xs font-medium text-slate-200 truncate block">Alap (eringi eredeti)</span>
+              <button
+                onClick={() => onSelect(null)}
+                className="w-full py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 transition-all active:scale-95 bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700"
+              >
+                <><Check className="w-3 h-3" /> Kiválaszt</>
+              </button>
+            </div>
+          </div>
+          {BACKGROUNDS.map((rawItem) => {
+            const item: BackgroundItem = { ...rawItem, price: prices[rawItem.id] ?? rawItem.price };
+            const owned = ownedIds.includes(item.id);
+            const isActive = activeId === item.id;
+            const affordable = points >= item.price;
+            return (
+              <div
+                key={item.id}
+                className={`rounded-2xl overflow-hidden border transition-all ${isActive ? 'border-amber-400 ring-2 ring-amber-400/40' : owned ? 'border-slate-700' : 'border-slate-800'}`}
+              >
+                <div className="relative aspect-[3/4] bg-slate-900">
+                  <div
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={
+                      item.kind === 'photo'
+                        ? { backgroundImage: item.css }
+                        : { background: item.css }
+                    }
+                  >
+                    {item.kind === 'cartoon' && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Image className="w-8 h-8 text-white/30" />
+                      </div>
+                    )}
+                  </div>
+                  <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/60 text-[10px] font-semibold text-white flex items-center gap-0.5">
+                    <ShellFanIcon className="w-2.5 h-2.5 text-amber-300" /> {item.price}
+                  </span>
+                  {isActive && (
+                    <span className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded-md bg-amber-400 text-[10px] font-semibold text-slate-900">
+                      Aktív
+                    </span>
+                  )}
+                </div>
+                <div className="p-2.5 bg-slate-900/80 space-y-2">
+                  <span className="text-xs font-medium text-slate-200 truncate block">{item.name}</span>
+                  <button
+                    onClick={() => handleBuy(item)}
+                    disabled={!owned && !affordable}
+                    className={`
+                      w-full py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 transition-all active:scale-95
+                      ${isActive
+                        ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
+                        : owned
+                        ? 'bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700'
+                        : affordable
+                        ? 'bg-amber-500 text-white hover:bg-amber-400'
+                        : 'bg-slate-800/50 text-slate-600 cursor-not-allowed'
+                      }
+                      ${flash === item.id && !owned ? 'ring-2 ring-rose-500' : ''}
+                    `}
+                  >
+                    {owned ? (
+                      <><Check className="w-3 h-3" /> Kiválaszt</>
+                    ) : (
+                      <>{item.price} beváltás</>
+                    )}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
