@@ -61,9 +61,9 @@ export function buildFavoritesCategory(): CardCategory {
 export function darkenColor(hex: string, factor: number = 0.5): string {
   const m = hex.match(/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i);
   if (!m) return hex;
-  const r = Math.round(parseInt(m[1], 16) * factor);
-  const g = Math.round(parseInt(m[2], 16) * factor);
-  const b = Math.round(parseInt(m[3], 16) * factor);
+  const r = Math.round(parseInt(m[1]!, 16) * factor);
+  const g = Math.round(parseInt(m[2]!, 16) * factor);
+  const b = Math.round(parseInt(m[3]!, 16) * factor);
   return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
 }
 
