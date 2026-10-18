@@ -260,7 +260,7 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
   function makeCardProps(cat: CardCategory, menuName?: string) {
     return {
       cat,
-      menuName,
+      menuName: menuName ?? undefined,
       advancedUnlocked,
       secretUnlocked: advancedUnlocked,
       localMenus,
