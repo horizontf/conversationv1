@@ -56,7 +56,6 @@ export default function GameScreen({
   const questionBoxRef = useRef<HTMLDivElement | null>(null);
   const [questionOverflows, setQuestionOverflows] = useState(false);
 
-  const isEmotionsGame = state.gameType === 'emotions';
   const totalCards = state.cardOrder.length;
   const deckEmpty = state.currentCardIndex >= totalCards;
   const drawLocked = timerRunning && secondsLeft > 0;
@@ -87,6 +86,9 @@ export default function GameScreen({
   }, [state, onStateChange]);
 
   const currentQuestion = deckEmpty ? undefined : state.questions[state.cardOrder[state.currentCardIndex] as number];
+  const isEmotionsCard = currentQuestion?.gameType === 'emotions'
+    || (currentQuestion?.gameType === undefined
+      && categories.find((category) => category.id === currentQuestion?.categoryId)?.gameType === 'emotions');
   const currentCardGlobalIndexEarly = deckEmpty ? -1 : (state.cardOrder[state.currentCardIndex] as number);
   const currentCategory = currentQuestion
     ? (state.favorites.includes(currentCardGlobalIndexEarly)
@@ -356,7 +358,7 @@ export default function GameScreen({
     });
   }, [state.isFlipped, currentCardGlobalIndex, deckEmpty]);
 
-  const catColor = currentCategory?.color ?? (isEmotionsGame ? '#f43f5e' : '#f59e0b');
+  const catColor = currentCategory?.color ?? (isEmotionsCard ? '#f43f5e' : '#f59e0b');
   const backColor = darkenColor(catColor, 0.5);
 
   const activeBg = BACKGROUNDS.find((b) => b.id === activeBackgroundId);
@@ -463,7 +465,7 @@ export default function GameScreen({
               }}
             >
               {/* Card back (shown when not flipped) */}
-              {isEmotionsGame ? (
+              {isEmotionsCard ? (
                 <div
                   className="card-face card-front-face rounded-3xl overflow-hidden cursor-pointer"
                   style={{ border: `2px solid ${backColor}` }}
@@ -505,7 +507,7 @@ export default function GameScreen({
               )}
 
               {/* Card front (shown when flipped) */}
-              {isEmotionsGame ? (
+              {isEmotionsCard ? (
                 <div
                   className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-8 cursor-pointer overflow-hidden"
                   style={{ border: `2px solid ${catColor}` }}
