@@ -131,7 +131,7 @@ export default function App() {
       }
       saveFavoriteEntries(Array.from(favs).map((key) => {
         const [categoryId, questionIndex] = key.split('#');
-        return { categoryId, questionIndex: Number(questionIndex) };
+        return { categoryId: categoryId as string, questionIndex: Number(questionIndex) };
       }));
       return state;
     });
@@ -230,7 +230,7 @@ export default function App() {
           initialMixMode={mixMode}
           onStart={handleStartNewGame}
           onBack={() => { setActiveMenuId(null); setScreen('home'); }}
-          title={activeMenuId ? menus.find((menu) => menu.id === activeMenuId)?.name : undefined}
+          title={activeMenuId ? menus.find((menu) => menu.id === activeMenuId)?.name ?? undefined : undefined}
         />
       )}
 
