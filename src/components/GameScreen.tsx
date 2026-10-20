@@ -72,14 +72,26 @@ export default function GameScreen({
     return () => clearInterval(timer);
   }, [timerRunning, secondsLeft]);
 
+  // Mark the current card as "waited" once its timer completes (only once per game).
+  useEffect(() => {
+    if (!timerRunning || secondsLeft > 0) return;
+    setTimerRunning(false);
+    setState((prev) => {
+      const gi = prev.cardOrder[prev.currentCardIndex] as number;
+      const waited = prev.waitedGlobalIndexes ?? [];
+      if (gi === undefined || waited.includes(gi)) return prev;
+      return { ...prev, waitedGlobalIndexes: [...waited, gi] };
+    });
+  }, [timerRunning, secondsLeft]);
+
   // Only start the timer for cards that have NOT been flipped before (first reveal).
   // Recalled cards (already in flippedGlobalIndexes) skip the timer.
   const maybeStartTimer = useCallback((cardGlobalIndex: number) => {
-    if (drawDelay > 0 && !state.flippedGlobalIndexes.includes(cardGlobalIndex)) {
+    if (drawDelay > 0 && !(state.waitedGlobalIndexes ?? []).includes(cardGlobalIndex)) {
       setSecondsLeft(drawDelay);
       setTimerRunning(true);
     }
-  }, [drawDelay, state.flippedGlobalIndexes]);
+  }, [drawDelay, state.waitedGlobalIndexes]);
 
   useEffect(() => {
     onStateChange(state);
@@ -160,6 +172,7 @@ export default function GameScreen({
     if (state.currentCardIndex <= 0) return;
     const targetIdx = state.cardOrder[state.currentCardIndex - 1] as number;
     if (!state.flippedGlobalIndexes.includes(targetIdx)) return;
+    if (drawDelay > 0 && !(state.waitedGlobalIndexes ?? []).includes(targetIdx)) return;
     runSweep('left', () => {
       setState((prev) => ({
         ...prev,
@@ -168,7 +181,7 @@ export default function GameScreen({
       }));
       setTimerRunning(false);
     }, 'left');
-  }, [drawLocked, sweepAnim, runSweep, state]);
+  }, [drawLocked, sweepAnim, runSweep, state, drawDelay]);
 
   const doShuffle = useCallback(() => {
     if (!canShuffleRef.current) return;
@@ -245,7 +258,7 @@ export default function GameScreen({
       if (newFlipped) {
         setHasFlipped(true);
         // Start timer only on first-ever flip of this card (not on recalls)
-        if (drawDelay > 0 && !prev.flippedGlobalIndexes.includes(cardGlobalIndex)) {
+        if (drawDelay > 0 && !(prev.waitedGlobalIndexes ?? []).includes(cardGlobalIndex)) {
           setSecondsLeft(drawDelay);
           setTimerRunning(true);
         } else {
@@ -544,7 +557,7 @@ export default function GameScreen({
                     {currentCategory?.name ?? ''}
                     {currentPoints > 0 && (
                       <span className="text-slate-400 normal-case inline-flex items-center gap-0.5">
-                        <ShellFanIcon className="w-6 h-6" /> {currentPoints}
+                        {'\u00A0\u00A0'}<ShellFanIcon className="w-6 h-6" /> {currentPoints}
                       </span>
                     )}
                   </p>
