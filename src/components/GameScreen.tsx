@@ -160,12 +160,15 @@ export default function GameScreen({
       triggerZeroShake();
       return;
     }
-    if (drawLocked) {
+    const currentGi = state.cardOrder[state.currentCardIndex] as number;
+    const notFlippedYet = !state.flippedGlobalIndexes.includes(currentGi);
+    const notWaitedYet = drawDelay > 0 && !(state.waitedGlobalIndexes ?? []).includes(currentGi);
+    if (drawLocked || notFlippedYet || notWaitedYet) {
       shakeCard();
       return;
     }
     runSweep('left', advanceRecordingDiscard, 'right');
-  }, [deckEmpty, drawLocked, sweepAnim, runSweep, advanceRecordingDiscard, triggerZeroShake]);
+  }, [deckEmpty, drawLocked, sweepAnim, runSweep, advanceRecordingDiscard, triggerZeroShake, state, drawDelay]);
 
   const goPrevAnimated = useCallback(() => {
     if (drawLocked || sweepAnim) return;
