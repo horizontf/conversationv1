@@ -1,2 +1,2 @@
-- [ ] Verify question-card backgrounds in a mixed emotion/question deck.
-- [ ] Collect every src source file and package.json into one complete, code-block-formatted source export.
+- [x] Verify question-card backgrounds in a mixed emotion/question deck.
+- [x] Collect every src source file and package.json into one complete, code-block-formatted source export.
