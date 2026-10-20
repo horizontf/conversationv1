@@ -59,4 +59,6 @@ export interface GameState {
   flippedGlobalIndexes: number[];
   questions: PoolQuestion[];
   gameType: GameType;
+  /** cards whose draw timer has fully elapsed in this game */
+  waitedGlobalIndexes?: number[];
 }
