@@ -494,6 +494,9 @@ export default function GameScreen({
                       draggable={false}
                     />
                   )}
+                  <p className="absolute top-5 left-12 right-12 text-xs font-medium uppercase tracking-wider text-center truncate text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
+                    {currentCategory?.name ?? ''}
+                  </p>
                 </div>
               ) : (
                 <div
@@ -528,9 +531,6 @@ export default function GameScreen({
                   className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-8 cursor-pointer overflow-hidden"
                   style={{ border: `2px solid ${catColor}` }}
                 >
-                  <p className="absolute top-5 left-12 right-12 text-xs font-medium uppercase tracking-wider text-center truncate" style={{ color: catColor }}>
-                    {currentCategory?.name ?? ''}
-                  </p>
                   <p className="absolute top-4 right-4 text-xs font-medium tracking-wider text-right text-amber-400">
                     <span className="inline-flex items-center gap-0.5">
                       <ShellFanIcon className="w-6 h-6" />
