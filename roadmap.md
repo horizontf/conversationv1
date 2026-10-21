@@ -1,2 +1,4 @@
 - [x] Verify question-card backgrounds in a mixed emotion/question deck.
 - [x] Collect every src source file and package.json into one complete, code-block-formatted source export.
+- [ ] Replace the seashell silhouette without changing icon sizes.
+- [ ] Fix and verify clipped Arckifejezések captions after flipping.
