@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep the shared seashell SVG in ShellFanIcon so all uses preserve their existing sizes and share one silhouette.
+- Emotion-card text must sit in a full-height container so percentage height limits cannot collapse and clip the caption.

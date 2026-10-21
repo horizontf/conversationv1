@@ -534,7 +534,7 @@ export default function GameScreen({
                       {currentPoints > 0 ? ` ${currentPoints}` : ''}
                     </span>
                   </p>
-                  <div className="w-full flex flex-col items-center justify-center gap-6">
+                  <div className="w-full h-full min-h-0 flex flex-col items-center justify-center gap-6">
                     <div
                       ref={questionBoxRef}
                       className={`w-full text-center leading-tight text-slate-100 ${

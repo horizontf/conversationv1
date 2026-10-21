@@ -2,10 +2,7 @@ interface ShellFanIconProps {
   className?: string;
 }
 
-/**
- * Scallop shell — a fan of radiating ribs crowned by a small hinge nub,
- * drawn so it reads as a polished token/coin at small sizes.
- */
+/** Scallop seashell with a scalloped fan and radiating ribs. */
 export default function ShellFanIcon({ className }: ShellFanIconProps) {
   return (
     <svg
@@ -17,21 +14,8 @@ export default function ShellFanIcon({ className }: ShellFanIconProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {/* shell body: a fan that flattens at the bottom hinge */}
-      <path d="M12 21c-5.2 0-8.7-3.9-8.7-8.3C3.3 6.4 7.1 3 12 3s8.7 3.4 8.7 9.7c0 4.4-3.5 8.3-8.7 8.3z" />
-      {/* hinge ears at the base */}
-      <path d="M9.2 21l-1.7 1.4M14.8 21l1.7 1.4" />
-      {/* central rib */}
-      <path d="M12 21V3.2" />
-      {/* radiating ribs, symmetric */}
-      <path d="M12 21 6.4 5" />
-      <path d="M12 21 17.6 5" />
-      <path d="M12 21 8.4 3.8" />
-      <path d="M12 21 15.6 3.8" />
-      <path d="M12 21 10.3 3.3" />
-      <path d="M12 21 13.7 3.3" />
-      {/* top edge arc — the little wings where ribs meet the rim */}
-      <path d="M7 4.8c1.6-1.1 3.2-1.7 5-1.7s3.4 0.6 5 1.7" />
+      <path d="M9 19 3 13a2.5 2.5 0 0 1-.3-4 2.5 2.5 0 0 1 2-3.5A2.5 2.5 0 0 1 8.5 3a2.5 2.5 0 0 1 7 0 2.5 2.5 0 0 1 3.8 2.5 2.5 2.5 0 0 1 2 3.5 2.5 2.5 0 0 1-.3 4l-6 6" />
+      <path d="M9 19 7 21h10l-2-2M12 19V3M10 19 5 7M14 19l5-12M11 19 8.5 4M13 19l2.5-15M9 19l-6-8M15 19l6-8" />
     </svg>
   );
 }
