@@ -528,6 +528,9 @@ export default function GameScreen({
                   className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-8 cursor-pointer overflow-hidden"
                   style={{ border: `2px solid ${catColor}` }}
                 >
+                  <p className="absolute top-5 left-12 right-12 text-xs font-medium uppercase tracking-wider text-center truncate" style={{ color: catColor }}>
+                    {currentCategory?.name ?? ''}
+                  </p>
                   <p className="absolute top-4 right-4 text-xs font-medium tracking-wider text-right text-amber-400">
                     <span className="inline-flex items-center gap-0.5">
                       <ShellFanIcon className="w-6 h-6" />
@@ -556,10 +559,12 @@ export default function GameScreen({
                   />
                   <div className="absolute top-4 left-4 w-2 h-2 rounded-full" style={{ backgroundColor: currentCategory?.color ?? '#f59e0b' }} />
                   <div className="absolute bottom-4 right-4 w-2 h-2 rounded-full" style={{ backgroundColor: currentCategory?.color ?? '#f59e0b' }} />
-                  <p className="absolute top-4 right-4 text-xs font-medium uppercase tracking-wider text-right" style={{ color: currentCategory?.color ?? '#f59e0b' }}>
+                  <p className="absolute top-5 left-12 right-12 text-xs font-medium uppercase tracking-wider text-center truncate" style={{ color: currentCategory?.color ?? '#f59e0b' }}>
                     {currentCategory?.name ?? ''}
-                    <span className="text-slate-400 normal-case inline-flex items-center gap-0.5">
-                      {'\u00A0\u00A0'}<ShellFanIcon className="w-6 h-6" />{currentPoints > 0 ? ` ${currentPoints}` : ''}
+                  </p>
+                  <p className="absolute top-4 right-4 text-xs font-medium tracking-wider text-right text-slate-400">
+                    <span className="inline-flex items-center gap-0.5">
+                      <ShellFanIcon className="w-6 h-6" />{currentPoints > 0 ? ` ${currentPoints}` : ''}
                     </span>
                   </p>
                   <div
