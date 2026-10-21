@@ -528,6 +528,12 @@ export default function GameScreen({
                   className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-8 cursor-pointer overflow-hidden"
                   style={{ border: `2px solid ${catColor}` }}
                 >
+                  <p className="absolute top-4 right-4 text-xs font-medium tracking-wider text-right text-amber-400">
+                    <span className="inline-flex items-center gap-0.5">
+                      <ShellFanIcon className="w-6 h-6" />
+                      {currentPoints > 0 ? ` ${currentPoints}` : ''}
+                    </span>
+                  </p>
                   <div className="w-full flex flex-col items-center justify-center gap-6">
                     <div
                       ref={questionBoxRef}
@@ -537,12 +543,6 @@ export default function GameScreen({
                     >
                       {currentQuestion?.question ?? ''}
                     </div>
-                    {currentPoints > 0 && (
-                      <div className="flex items-center gap-1.5 text-amber-400">
-                        <ShellFanIcon className="w-8 h-8" />
-                        <span className="text-3xl font-bold">{currentPoints}</span>
-                      </div>
-                    )}
                   </div>
                 </div>
               ) : (
