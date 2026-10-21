@@ -558,11 +558,9 @@ export default function GameScreen({
                   <div className="absolute bottom-4 right-4 w-2 h-2 rounded-full" style={{ backgroundColor: currentCategory?.color ?? '#f59e0b' }} />
                   <p className="absolute top-4 right-4 text-xs font-medium uppercase tracking-wider text-right" style={{ color: currentCategory?.color ?? '#f59e0b' }}>
                     {currentCategory?.name ?? ''}
-                    {currentPoints > 0 && (
-                      <span className="text-slate-400 normal-case inline-flex items-center gap-0.5">
-                        {'\u00A0\u00A0'}<ShellFanIcon className="w-6 h-6" /> {currentPoints}
-                      </span>
-                    )}
+                    <span className="text-slate-400 normal-case inline-flex items-center gap-0.5">
+                      {'\u00A0\u00A0'}<ShellFanIcon className="w-6 h-6" />{currentPoints > 0 ? ` ${currentPoints}` : ''}
+                    </span>
                   </p>
                   <div
                     ref={questionBoxRef}
