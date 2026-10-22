@@ -12,7 +12,7 @@ function setup() {
     categoryIds: ['emlekek'], cardOrder: [0, 1, 2, 3], currentCardIndex: 2,
     isFlipped: false, favorites: [], setAside: [1], mixMode: 'button', pointsEarned: 1,
     flippedGlobalIndexes: [0, 1], waitedGlobalIndexes: [0, 1], gameType: 'questions',
-    questions: categories[0].questions.map((question, questionIndex) => ({ categoryId: 'emlekek', question, questionIndex })),
+    questions: (categories[0]?.questions ?? []).map((question, questionIndex) => ({ categoryId: 'emlekek', question, questionIndex })),
   };
   const { container } = render(<GameScreen categories={categories} initialState={latest}
     onBack={vi.fn()} onHome={vi.fn()} onStateChange={(state) => { latest = state; }}
@@ -66,7 +66,7 @@ describe('Mixed done/discarded pile recall', () => {
     expect(game.state().currentCardIndex).toBe(3);
   });
 
-  it.each(['Kész', 'Dobott'])('cannot bypass waiting by stopping the timer before sending a card to %s', (pile) => {
+  it.each(['Pakli', 'Dobott'])('cannot bypass waiting by stopping the timer before using %s', (pile) => {
     const game = setup();
     game.flip();
     game.flip();
