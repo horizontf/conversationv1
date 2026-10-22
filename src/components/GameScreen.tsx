@@ -84,15 +84,6 @@ export default function GameScreen({
     });
   }, [timerRunning, secondsLeft]);
 
-  // Only start the timer for cards that have NOT been flipped before (first reveal).
-  // Recalled cards (already in flippedGlobalIndexes) skip the timer.
-  const maybeStartTimer = useCallback((cardGlobalIndex: number) => {
-    if (drawDelay > 0 && !(state.waitedGlobalIndexes ?? []).includes(cardGlobalIndex)) {
-      setSecondsLeft(drawDelay);
-      setTimerRunning(true);
-    }
-  }, [drawDelay, state.waitedGlobalIndexes]);
-
   useEffect(() => {
     onStateChange(state);
   }, [state, onStateChange]);
@@ -134,19 +125,14 @@ export default function GameScreen({
     }, 360);
   }, [drawLocked, sweepAnim]);
 
-  // Advance to the next card (or empty state). Records a non-flipped card as setAside
-  // only if it wasn't already flipped — matches the "must flip before discard" rule.
+  // Completed cards leave the discarded pile when replayed.
   const advanceRecordingDiscard = useCallback(() => {
     setState((prev) => {
       if (prev.currentCardIndex >= totalCards) return prev;
       const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex] as number;
-      const wasFlipped = prev.flippedGlobalIndexes.includes(cardGlobalIndex);
-      const setAside = !wasFlipped && !prev.setAside.includes(cardGlobalIndex)
-        ? [...prev.setAside, cardGlobalIndex]
-        : prev.setAside;
       return {
         ...prev,
-        setAside,
+        setAside: prev.setAside.filter((index) => index !== cardGlobalIndex),
         currentCardIndex: prev.currentCardIndex + 1,
         isFlipped: false,
       };
@@ -179,6 +165,7 @@ export default function GameScreen({
     runSweep('left', () => {
       setState((prev) => ({
         ...prev,
+        setAside: prev.setAside.filter((index) => index !== targetIdx),
         currentCardIndex: Math.max(prev.currentCardIndex - 1, 0),
         isFlipped: true,
       }));
@@ -297,21 +284,22 @@ export default function GameScreen({
       shakeCard();
       return;
     }
-    if (drawLocked) {
+    const currentGi = state.cardOrder[state.currentCardIndex];
+    if (drawLocked || (drawDelay > 0 && (currentGi === undefined || !(state.waitedGlobalIndexes ?? []).includes(currentGi)))) {
       shakeCard();
       return;
     }
     runSweep('up', () => {
       setState((prev) => {
         const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex] as number;
-        if (prev.setAside.includes(cardGlobalIndex)) return prev;
         const cat = categories.find((c) => c.id === prev.questions[cardGlobalIndex]?.categoryId);
-        const pts = cat && prev.flippedGlobalIndexes.includes(cardGlobalIndex)
-          ? getQuestionPoints(cat, prev.questions[cardGlobalIndex]!.questionIndex)
+        const question = prev.questions[cardGlobalIndex];
+        const pts = cat && question && !prev.setAside.includes(cardGlobalIndex) && prev.flippedGlobalIndexes.includes(cardGlobalIndex)
+          ? getQuestionPoints(cat, question.questionIndex)
           : 0;
         return {
           ...prev,
-          setAside: [...prev.setAside, cardGlobalIndex],
+          setAside: [...prev.setAside.filter((index) => index !== cardGlobalIndex), cardGlobalIndex],
           pointsEarned: Math.max(0, prev.pointsEarned - pts),
           currentCardIndex: prev.currentCardIndex + 1,
           isFlipped: false,
@@ -319,7 +307,7 @@ export default function GameScreen({
       });
       setTimerRunning(false);
     });
-  }, [sweepAnim, deckEmpty, state.isFlipped, drawLocked, runSweep, categories, triggerZeroShake, shakeCard]);
+  }, [sweepAnim, deckEmpty, state, drawDelay, drawLocked, runSweep, categories, triggerZeroShake, shakeCard]);
 
   const markDone = useCallback(() => {
     if (sweepAnim) return;
@@ -331,12 +319,13 @@ export default function GameScreen({
       shakeCard();
       return;
     }
-    if (drawLocked) {
+    const currentGi = state.cardOrder[state.currentCardIndex];
+    if (drawLocked || (drawDelay > 0 && (currentGi === undefined || !(state.waitedGlobalIndexes ?? []).includes(currentGi)))) {
       shakeCard();
       return;
     }
     runSweep('left', advanceRecordingDiscard, 'left');
-  }, [sweepAnim, deckEmpty, state.isFlipped, drawLocked, runSweep, advanceRecordingDiscard, triggerZeroShake, shakeCard]);
+  }, [sweepAnim, deckEmpty, state, drawDelay, drawLocked, runSweep, advanceRecordingDiscard, triggerZeroShake, shakeCard]);
 
   const handleLeftSweep = useCallback(() => {
     drawFromDeck();
@@ -354,7 +343,8 @@ export default function GameScreen({
     ? getQuestionPoints(currentCategory, currentQuestion.questionIndex)
     : 0;
 
-  const discardCount = state.setAside.length;
+  const discardCount = state.cardOrder.slice(0, state.currentCardIndex)
+    .filter((index) => state.setAside.includes(index)).length;
   const doneCount = Math.max(0, state.currentCardIndex - discardCount);
   const deckCount = Math.max(0, totalCards - state.currentCardIndex - 1);
 

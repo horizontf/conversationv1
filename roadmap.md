@@ -2,3 +2,4 @@
 - [x] Collect every src source file and package.json into one complete, code-block-formatted source export.
 - [x] Replace the seashell silhouette without changing icon sizes.
 - [x] Fix and verify clipped Arckifejezések captions after flipping.
+- [ ] Fix discarded-pile counts after recalling cards and verify waiting for new cards during replay.
