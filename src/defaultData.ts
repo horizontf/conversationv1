@@ -92,4 +92,5 @@ export const DEFAULT_CATEGORIES: CardCategory[] = [
       'Mi az, ami igazán számít az életben?',
     ],
   },
+  ...EMOTION_CATEGORIES,
 ];
