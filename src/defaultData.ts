@@ -2,7 +2,6 @@ import type { CardCategory } from './types';
 import { EMOTION_CATEGORIES } from './emotionData';
 
 export const DEFAULT_CATEGORIES: CardCategory[] = [
-  ...EMOTION_CATEGORIES,
   {
     id: 'emlekek',
     name: 'Emlékek és élmények',
