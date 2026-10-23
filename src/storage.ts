@@ -51,7 +51,7 @@ export function loadSettings(): { mixMode: 'button' | 'manual'; selectedCategory
   } catch {
     // ignore
   }
-  return { mixMode: 'button', selectedCategoryIds: DEFAULT_CATEGORIES.filter((c) => !c.menuId).map((c) => c.id) };
+  return { mixMode: 'button', selectedCategoryIds: DEFAULT_CATEGORIES.map((c) => c.id) };
 }
 
 export function saveSettings(settings: { mixMode: 'button' | 'manual'; selectedCategoryIds: string[] }): void {
