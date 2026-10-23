@@ -595,42 +595,29 @@ export default function GameScreen({
         )}
       </div>
 
-      {/* Controls */}
-      <div className="px-4 py-3 border-t border-slate-800/50">
-        <div className="flex items-center justify-center gap-12 max-w-md mx-auto">
-          <ControlButton
-            icon={shuffleMode === 'button' ? <TapIcon className="w-7 h-7" /> : <ShakeIcon className="w-7 h-7" />}
-            label="Keverés"
-            onClick={handleShufflePressEnd}
-            onHoldStart={handleShufflePressStart}
-            onHoldEnd={handleShufflePressEnd}
-            disabled={!canShuffle}
-          />
-          <button
-            onClick={toggleFavorite}
-            disabled={!state.isFlipped || deckEmpty}
-            className={`flex flex-col items-center gap-1 transition-all active:scale-90 ${!state.isFlipped || deckEmpty ? 'opacity-30 cursor-not-allowed' : ''}`}
-            aria-label="Kedvencekhez adás"
-          >
-            <span className="relative w-[3.25rem] h-[3.25rem] flex items-center justify-center rounded-2xl border bg-slate-800/80 border-slate-700/50">
-              <svg viewBox="0 0 24 24" className="w-6 h-6">
-                <path
-                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
-                  fill={isFavorite ? 'rgba(244,114,182,0.35)' : 'none'}
-                  stroke={isFavorite ? '#f9a8d4' : '#cbd5e1'}
-                  strokeWidth="1.8"
-                />
-              </svg>
-              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-[10px] font-bold text-rose-300">
-                {savedFavoriteCount}
-              </span>
-            </span>
-            <span className="text-[10px] text-slate-500 font-medium">Kedvenc</span>
-          </button>
-        </div>
-        {shakeHint && (
-          <p className="text-center text-[10px] text-amber-400/80 mt-1">Rázd meg a telefont a keveréshez!</p>
-        )}
+      {/* Deck icons row */}
+      <div className="flex items-center justify-between px-8 pt-5 pb-2">
+        <DeckIcon
+          icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
+          label="Kész"
+          count={doneCount}
+          onClick={goPrevAnimated}
+          tone="amber"
+        />
+        <DeckIcon
+          icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
+          label="Dobott"
+          count={discardCount}
+          onClick={discardCurrent}
+          tone="rose"
+        />
+        <DeckIcon
+          icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
+          label="Pakli"
+          count={deckCount}
+          onClick={drawFromDeck}
+          tone="emerald"
+        />
       </div>
     </div>
   );
