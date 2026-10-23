@@ -452,7 +452,7 @@ export default function GameScreen({
       </div>
 
       {/* Card area */}
-      <div className="flex-1 flex flex-col items-center justify-center px-6 py-2">
+      <div className="flex flex-col items-center px-6 pt-2.5 pb-2">
         {deckEmpty ? (
           <div className={`flex flex-col items-center justify-center ${zeroShake ? 'zero-shake-anim' : ''}`}>
             <span className="text-[10rem] font-bold text-slate-700 leading-none select-none">0</span>
@@ -595,29 +595,33 @@ export default function GameScreen({
         )}
       </div>
 
-      {/* Deck icons row */}
-      <div className="flex items-center justify-between px-8 pt-5 pb-2">
-        <DeckIcon
-          icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
-          label="Kész"
-          count={doneCount}
-          onClick={goPrevAnimated}
-          tone="amber"
-        />
-        <DeckIcon
-          icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
-          label="Dobott"
-          count={discardCount}
-          onClick={discardCurrent}
-          tone="rose"
-        />
-        <DeckIcon
-          icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
-          label="Pakli"
-          count={deckCount}
-          onClick={drawFromDeck}
-          tone="emerald"
-        />
+      {/* Bottom area: deck icons in the middle third */}
+      <div className="flex-1 grid grid-rows-[1fr_auto_1fr] w-full min-h-0">
+        <div />
+        <div className="flex items-center justify-between px-8">
+          <DeckIcon
+            icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
+            label="Kész"
+            count={doneCount}
+            onClick={goPrevAnimated}
+            tone="amber"
+          />
+          <DeckIcon
+            icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
+            label="Dobott"
+            count={discardCount}
+            onClick={discardCurrent}
+            tone="rose"
+          />
+          <DeckIcon
+            icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
+            label="Pakli"
+            count={deckCount}
+            onClick={drawFromDeck}
+            tone="emerald"
+          />
+        </div>
+        <div />
       </div>
     </div>
   );
