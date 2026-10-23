@@ -420,7 +420,7 @@ export default function GameScreen({
           label="Kész"
           count={doneCount}
           onClick={goPrevAnimated}
-          tone="emerald"
+          tone="amber"
         />
         <DeckIcon
           icon={<Layers className="w-[43px] h-[43px]" strokeWidth={1.8} />}
@@ -434,7 +434,7 @@ export default function GameScreen({
           label="Pakli"
           count={deckCount}
           onClick={drawFromDeck}
-          tone="amber"
+          tone="emerald"
         />
       </div>
 
@@ -543,12 +543,6 @@ export default function GameScreen({
                   className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-8 cursor-pointer overflow-hidden"
                   style={{ border: `2px solid ${currentCategory ? currentCategory.color : '#f59e0b'}` }}
                 >
-                  <div
-                    className="absolute top-0 left-0 right-0 h-1.5"
-                    style={{ backgroundColor: currentCategory?.color ?? '#f59e0b' }}
-                  />
-                  <div className="absolute top-4 left-4 w-2 h-2 rounded-full" style={{ backgroundColor: currentCategory?.color ?? '#f59e0b' }} />
-                  <div className="absolute bottom-4 right-4 w-2 h-2 rounded-full" style={{ backgroundColor: currentCategory?.color ?? '#f59e0b' }} />
                   <p className="absolute top-5 left-12 right-12 text-xs font-medium uppercase tracking-wider text-center truncate" style={{ color: currentCategory?.color ?? '#f59e0b' }}>
                     {currentCategory?.name ?? ''}
                   </p>
