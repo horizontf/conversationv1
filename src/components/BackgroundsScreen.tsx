@@ -120,7 +120,7 @@ export default function BackgroundsScreen({ points, ownedIds, activeId, onBuy, o
                         : owned
                         ? 'bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700'
                         : affordable
-                        ? 'bg-amber-500 text-white hover:bg-amber-400'
+                        ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25'
                         : 'bg-slate-800/50 text-slate-600 cursor-not-allowed'
                       }
                       ${flash === item.id && !owned ? 'ring-2 ring-rose-500' : ''}
