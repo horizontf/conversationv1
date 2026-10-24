@@ -183,7 +183,20 @@ function SecretDrawDelayPanel({ delay, onChange, backgroundPrices, onSaveBackgro
         </div>
 
         <div className="text-center">
-          <span className="text-3xl font-bold text-amber-400">{delay}</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={90}
+            step={1}
+            value={delay}
+            onChange={(e) => {
+              const n = Math.round(Number(e.target.value));
+              if (Number.isNaN(n)) return;
+              onChange(Math.min(90, Math.max(0, n)));
+            }}
+            className="w-20 text-center text-3xl font-bold text-amber-400 bg-slate-800 border border-slate-700 rounded-lg"
+          />
           <span className="text-sm text-slate-400 ml-1">mp</span>
         </div>
 
