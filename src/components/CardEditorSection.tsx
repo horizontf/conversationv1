@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Plus, Trash2, Check, X, ChevronDown, ChevronRight, Pencil, FolderPlus, Layers, FolderOpen, Hourglass, Star, Gem } from 'lucide-react';
 import type { CardCategory, CardMenu } from '@/types';
 import { getQuestionPoints, getCategoryPoints } from '@/gameUtils';
+import { BACKGROUNDS } from '@/backgrounds';
+import ShellFanIcon from './ShellFanIcon';
 
 interface CardEditorSectionProps {
   categories: CardCategory[];
@@ -10,6 +12,8 @@ interface CardEditorSectionProps {
   onSaveMenus: (menus: CardMenu[]) => void;
   drawDelay: number;
   onSaveDrawDelay: (seconds: number) => void;
+  backgroundPrices: Record<string, number>;
+  onSaveBackgroundPrice: (id: string, price: number) => void;
 }
 
 const COLOR_OPTIONS = [
@@ -126,7 +130,7 @@ function CategoryCard(props: CategoryCardProps) {
   );
 }
 
-export default function CardEditorSection({ categories, menus, onSave, onSaveMenus, drawDelay, onSaveDrawDelay }: CardEditorSectionProps) {
+export default function CardEditorSection({ categories, menus, onSave, onSaveMenus, drawDelay, onSaveDrawDelay, backgroundPrices, onSaveBackgroundPrice }: CardEditorSectionProps) {
   const [localCategories, setLocalCategories] = useState<CardCategory[]>(categories);
   const [localMenus, setLocalMenus] = useState<CardMenu[]>(menus);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -394,7 +398,23 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
               <p className="text-sm font-semibold text-slate-200">Időzítő</p>
               <p className="text-xs text-slate-500">Lapozási késleltetés: a lapok váltása ennyi másodpercig lesz zárolva.</p>
             </div>
-            <span className="text-sm font-bold text-amber-400 flex-shrink-0">{drawDelay} mp</span>
+            <span className="flex items-center gap-1 flex-shrink-0">
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={90}
+                step={1}
+                value={drawDelay}
+                onChange={(e) => {
+                  const n = Math.round(Number(e.target.value));
+                  if (Number.isNaN(n)) return;
+                  onSaveDrawDelay(Math.min(90, Math.max(0, n)));
+                }}
+                className="w-14 text-center text-sm font-bold text-amber-400 bg-slate-800 border border-slate-700 rounded-lg py-1"
+              />
+              <span className="text-sm font-bold text-amber-400">mp</span>
+            </span>
           </div>
           <input
             type="range"
@@ -408,6 +428,33 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
           <div className="flex justify-between text-[10px] text-slate-500">
             <span>0 mp</span>
             <span>90 mp</span>
+          </div>
+        </div>
+      )}
+
+      {advancedUnlocked && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-2">
+          <div className="flex items-center gap-2">
+            <ShellFanIcon className="w-4 h-4 text-amber-400" />
+            <p className="text-sm font-semibold text-slate-200">Hátlapárak (10-100 kagyló)</p>
+          </div>
+          <div className="max-h-56 overflow-y-auto no-scrollbar space-y-1.5 pr-1">
+            {BACKGROUNDS.map((bg) => (
+              <div key={bg.id} className="flex items-center gap-2">
+                <span className="flex-1 min-w-0 text-xs text-slate-300 truncate">{bg.name}</span>
+                <input
+                  type="number"
+                  min={10}
+                  max={100}
+                  value={backgroundPrices[bg.id] ?? bg.price}
+                  onChange={(e) => {
+                    const value = Number(e.target.value);
+                    if (Number.isFinite(value)) onSaveBackgroundPrice(bg.id, Math.min(100, Math.max(10, Math.round(value))));
+                  }}
+                  className="w-16 bg-slate-800 text-xs text-slate-100 px-2 py-1 rounded-lg outline-none border border-slate-700 text-right"
+                />
+              </div>
+            ))}
           </div>
         </div>
       )}

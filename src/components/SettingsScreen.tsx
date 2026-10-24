@@ -94,6 +94,8 @@ export default function SettingsScreen({
               onSaveMenus={onSaveMenus}
               drawDelay={drawDelay}
               onSaveDrawDelay={onSaveDrawDelay}
+              backgroundPrices={backgroundPrices}
+              onSaveBackgroundPrice={onSaveBackgroundPrice}
             />
           )}
         </div>
