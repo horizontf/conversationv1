@@ -8,13 +8,13 @@ export const DEFAULT_CATEGORIES: CardCategory[] = [
     color: '#f59e0b',
     questions: [
       'Mi volt a legboldogabb pillanatod gyerekkorodban?',
-      'Melyik élményed formálta a legjobban, hogy ki ma vagy?',
-      'Mi egy emlék, amit sosem felejtesz el?',
+      'Melyik élményed formálta a legjobban, azt aki ma vagy?',
+      'Mondj egy emléket, amit sosem felejtesz el!',
       'Mi volt a legbátrabb dolog, amit valaha tettél?',
       'Melyik nyár volt a legemlékezetesebb számodra?',
-      'Mi egy hagyomány a családodban, amit szeretnél továbbvinni?',
+      'Mondj egy szokást, hagyomány a családodban, amit szeretnél továbbvinni?',
       'Mi volt a legjobb ajándék, amit valaha kaptál?',
-      'Melyik pillanatodban érezted leginkább, hogy élőlsz?',
+      'Melyik pillanatodban érezted leginkább, hogy élsz?',
     ],
   },
   {
