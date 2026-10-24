@@ -389,7 +389,7 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
 
       {/* Timer setting — advanced area */}
       {advancedUnlocked && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
+        <div className="rounded-2xl border border-emerald-500/30 bg-slate-900/50 p-4 space-y-3">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-amber-500/15 flex items-center justify-center flex-shrink-0">
               <Hourglass className="w-4 h-4 text-amber-400" />
