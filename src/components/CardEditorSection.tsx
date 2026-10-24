@@ -433,7 +433,7 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
       )}
 
       {advancedUnlocked && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-2">
+        <div className="rounded-2xl border border-amber-500/30 bg-slate-900/50 p-4 space-y-2">
           <div className="flex items-center gap-2">
             <ShellFanIcon className="w-4 h-4 text-amber-400" />
             <p className="text-sm font-semibold text-slate-200">Hátlapárak (10-100 kagyló)</p>
