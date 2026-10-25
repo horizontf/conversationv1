@@ -458,11 +458,11 @@ export default function GameScreen({
             <span className="text-[10rem] font-bold text-slate-700 leading-none select-none">0</span>
           </div>
         ) : (
-          <div className="card-perspective w-full max-w-[300px]" style={{ aspectRatio: '5/8' }}>
-            <div
-              className={`card-inner relative w-full h-full ${state.isFlipped ? 'flipped' : ''} ${shuffleAnim ? 'shuffling shuffle-anim' : ''} ${shakeAnim ? 'shake-anim' : ''} ${
+          <div className={`card-perspective w-full max-w-[300px] ${
                 sweepAnim === 'left' ? 'sweep-left-anim' : sweepAnim === 'up' ? 'sweep-up-anim' : ''
-              } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`}
+              } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`} style={{ aspectRatio: '5/8' }}>
+            <div
+              className={`card-inner relative w-full h-full ${state.isFlipped ? 'flipped' : ''} ${shuffleAnim ? 'shuffling shuffle-anim' : ''} ${shakeAnim ? 'shake-anim' : ''}`}
               onClick={handleCardTap}
               onTouchStart={(e) => {
                 const t = e.touches[0]!;
