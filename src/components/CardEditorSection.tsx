@@ -121,7 +121,7 @@ function CategoryCard(props: CategoryCardProps) {
             </div>
           ))}
           <div className="flex gap-2 pt-2">
-            <input value={props.newQuestionText} onChange={(e) => props.onNewQuestionChange(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') props.onAddQuestion(); }} placeholder="Új kártya..." className="flex-1 bg-slate-800 text-sm text-slate-100 px-3 py-2 rounded-xl outline-none border border-slate-700 placeholder:text-slate-600" />
+            <textarea value={props.newQuestionText} rows={1} onChange={(e) => { props.onNewQuestionChange(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${e.target.scrollHeight}px`; }} placeholder="Új kártya..." className="flex-1 resize-none overflow-hidden bg-slate-800 text-sm text-slate-100 px-3 py-2 rounded-xl outline-none border border-slate-700 placeholder:text-slate-600" />
             <button onClick={props.onAddQuestion} className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-800 text-amber-400 border border-slate-700 active:scale-90 transition-transform"><Plus className="w-5 h-5" /></button>
           </div>
         </div>
