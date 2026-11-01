@@ -3,3 +3,4 @@
 - [x] Replace the seashell silhouette without changing icon sizes.
 - [x] Fix and verify clipped Arckifejezések captions after flipping.
 - [x] Fix discarded-pile counts after recalling cards and verify waiting for new cards during replay.
+- [ ] Fix phone page scrolling and verify all screens remain reachable on small viewports.
