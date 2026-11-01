@@ -352,17 +352,19 @@ export default function GameScreen({
   const isFavorite = !deckEmpty && state.favorites.includes(currentCardGlobalIndex);
 
   useEffect(() => {
-    if (!state.isFlipped || deckEmpty) {
-      setQuestionOverflows(false);
-      return;
-    }
     const el = questionBoxRef.current;
-    if (!el) return;
-    setQuestionOverflows(false);
-    requestAnimationFrame(() => {
-      setQuestionOverflows(el.scrollHeight > el.clientHeight + 1);
-    });
-  }, [state.isFlipped, currentCardGlobalIndex, deckEmpty]);
+    if (!el || deckEmpty) return;
+    const fit = () => {
+      const max = isEmotionsCard ? 36 : 24;
+      for (let size = max; size >= 14; size -= 1) {
+        el.style.fontSize = `${size}px`;
+        if (el.scrollHeight <= el.clientHeight + 1) break;
+      }
+    };
+    fit();
+    const raf = requestAnimationFrame(fit);
+    return () => cancelAnimationFrame(raf);
+  }, [state.isFlipped, currentCardGlobalIndex, deckEmpty, isEmotionsCard, currentQuestion?.question]);
 
   const catColor = currentCategory?.color ?? (isEmotionsCard ? '#f43f5e' : '#f59e0b');
   const backColor = darkenColor(catColor, 0.5);
@@ -540,12 +542,10 @@ export default function GameScreen({
                       {currentPoints > 0 ? ` ${currentPoints}` : ''}
                     </span>
                   </p>
-                  <div className="w-full h-full min-h-0 flex flex-col items-center justify-center gap-6">
+                  <div className="absolute top-14 bottom-6 left-6 right-6 flex items-center justify-center">
                     <div
                       ref={questionBoxRef}
-                      className={`w-full text-center leading-tight text-slate-100 ${
-                        questionOverflows ? 'text-lg font-normal overflow-y-auto no-scrollbar max-h-[60%]' : 'text-4xl font-bold'
-                      }`}
+                      className="w-full max-h-full overflow-y-auto no-scrollbar text-center leading-tight text-slate-100 font-bold whitespace-pre-wrap break-words"
                     >
                       {currentQuestion?.question ?? ''}
                     </div>
@@ -564,13 +564,13 @@ export default function GameScreen({
                       <ShellFanIcon className="w-6 h-6" />{currentPoints > 0 ? ` ${currentPoints}` : ''}
                     </span>
                   </p>
-                  <div
-                    ref={questionBoxRef}
-                    className={`w-full text-center leading-relaxed text-slate-100 ${
-                      questionOverflows ? 'text-base font-normal overflow-y-auto no-scrollbar max-h-full' : 'text-2xl font-medium'
-                    }`}
-                  >
-                    {currentQuestion?.question ?? ''}
+                  <div className="absolute top-14 bottom-6 left-6 right-6 flex items-center justify-center">
+                    <div
+                      ref={questionBoxRef}
+                      className="w-full max-h-full overflow-y-auto no-scrollbar text-center leading-relaxed text-slate-100 font-medium whitespace-pre-wrap break-words"
+                    >
+                      {currentQuestion?.question ?? ''}
+                    </div>
                   </div>
                 </div>
               )}
