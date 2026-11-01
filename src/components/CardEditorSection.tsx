@@ -97,7 +97,7 @@ function CategoryCard(props: CategoryCardProps) {
             <div key={idx} className="flex items-start gap-2 group">
               <span className="text-xs text-slate-600 mt-1.5 w-5 flex-shrink-0">{idx + 1}.</span>
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-slate-300 leading-relaxed">{q}</p>
+                <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap break-words">{q}</p>
                 {props.secretUnlocked && (
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-[10px] text-slate-500">Pont:</span>
@@ -120,8 +120,8 @@ function CategoryCard(props: CategoryCardProps) {
               <button onClick={() => props.onDeleteQuestion(idx)} className="w-6 h-6 flex items-center justify-center rounded-lg text-slate-600 hover:text-rose-400 flex-shrink-0 mt-0.5"><Trash2 className="w-3.5 h-3.5" /></button>
             </div>
           ))}
-          <div className="flex gap-2 pt-2">
-            <textarea value={props.newQuestionText} rows={1} onChange={(e) => { props.onNewQuestionChange(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${e.target.scrollHeight}px`; }} placeholder="Új kártya..." className="flex-1 resize-none overflow-hidden bg-slate-800 text-sm text-slate-100 px-3 py-2 rounded-xl outline-none border border-slate-700 placeholder:text-slate-600" />
+          <div className="flex flex-col items-center gap-2 pt-2">
+            <textarea ref={(el) => { if (el && !props.newQuestionText) el.style.height = 'auto'; }} value={props.newQuestionText} rows={1} onChange={(e) => { props.onNewQuestionChange(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${e.target.scrollHeight}px`; }} placeholder="Új kártya..." className="w-full resize-none overflow-hidden bg-slate-800 text-sm text-slate-100 px-3 py-2 rounded-xl outline-none border border-slate-700 placeholder:text-slate-600" />
             <button onClick={props.onAddQuestion} className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-800 text-amber-400 border border-slate-700 active:scale-90 transition-transform"><Plus className="w-5 h-5" /></button>
           </div>
         </div>
