@@ -54,7 +54,6 @@ export default function GameScreen({
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const savedFavoriteCount = useState(() => loadFavoriteEntries().length)[0];
   const questionBoxRef = useRef<HTMLDivElement | null>(null);
-  const [questionOverflows, setQuestionOverflows] = useState(false);
 
   const totalCards = state.cardOrder.length;
   const deckEmpty = state.currentCardIndex >= totalCards;
