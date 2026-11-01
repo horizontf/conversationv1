@@ -27,7 +27,7 @@ export default function HomeScreen({
   const emotionsMenu = menus.find((m) => m.id === EMOTIONS_MENU_ID);
   const otherMenus = menus.filter((m) => m.id !== EMOTIONS_MENU_ID);
   return (
-    <div className="screen-enter relative min-h-screen overflow-hidden flex flex-col items-center justify-center px-6 safe-top safe-bottom">
+    <div className="screen-enter app-screen home-screen relative flex flex-col items-center justify-center px-6 safe-top safe-bottom">
       {/* Animated background orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="float-orb absolute -top-20 -left-20 w-72 h-72 rounded-full bg-amber-500/10 blur-3xl" />
@@ -123,7 +123,7 @@ function MenuButton({ icon, label, onClick, primary, subtle, accent, disabled }:
       onClick={onClick}
       disabled={disabled}
       className={`
-        w-1/2 flex items-center gap-4 px-5 py-4 rounded-2xl font-medium text-base
+        w-1/2 flex items-center gap-2 px-2 sm:gap-4 sm:px-5 py-4 rounded-2xl font-medium text-base
         transition-all duration-200 active:scale-[0.97]
         ${primary
           ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25 hover:shadow-xl hover:shadow-amber-500/30'
@@ -136,8 +136,8 @@ function MenuButton({ icon, label, onClick, primary, subtle, accent, disabled }:
         ${disabled ? 'opacity-40 cursor-not-allowed' : ''}
       `}
     >
-      <span className={primary || accent ? 'text-white' : 'text-slate-400'}>{icon}</span>
-      <span>{label}</span>
+      <span className={`shrink-0 ${primary || accent ? 'text-white' : 'text-slate-400'}`}>{icon}</span>
+      <span className="min-w-0 break-words text-left">{label}</span>
     </button>
   );
 }

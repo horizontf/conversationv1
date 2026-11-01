@@ -379,7 +379,7 @@ export default function GameScreen({
   }, [toggleFlip]);
 
   return (
-    <div className="screen-enter relative min-h-screen flex flex-col safe-top safe-bottom">
+    <div className="screen-enter app-screen relative flex flex-col safe-top safe-bottom">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800/50">
         <button
@@ -596,7 +596,7 @@ export default function GameScreen({
       </div>
 
       {/* Bottom area: deck icons in the middle third */}
-      <div className="flex-1 grid grid-rows-[1fr_auto_1fr] w-full min-h-0">
+      <div className="flex-1 grid grid-rows-[1fr_auto_1fr] w-full min-h-28 pb-4">
         <div />
         <div className="flex items-center justify-between px-8">
           <DeckIcon

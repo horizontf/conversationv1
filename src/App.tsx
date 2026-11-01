@@ -51,6 +51,10 @@ export default function App() {
   const [backgroundPrices, setBackgroundPrices] = useState<Record<string, number>>({});
 
   useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [screen]);
+
+  useEffect(() => {
     setCategories(loadCategories());
     const loadedMenus = loadMenus();
     const hasEmotionsMenu = loadedMenus.some((m) => m.id === EMOTIONS_MENU_ID);
@@ -205,7 +209,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 max-w-md mx-auto relative shadow-2xl">
+    <div className="app-screen w-full min-w-0 bg-slate-950 text-slate-100 max-w-md mx-auto relative shadow-2xl">
       {screen === 'home' && (
         <HomeScreen
           onNewGame={() => setScreen('newGame')}

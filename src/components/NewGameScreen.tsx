@@ -41,7 +41,7 @@ export default function NewGameScreen({
   }
 
   return (
-    <div className="screen-enter relative min-h-screen flex flex-col safe-top safe-bottom">
+    <div className="screen-enter app-screen relative flex flex-col safe-top safe-bottom">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-4 border-b border-slate-800/50">
         <button
@@ -54,7 +54,7 @@ export default function NewGameScreen({
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-5 space-y-6">
+      <div className="flex-1 min-w-0 px-4 py-5 space-y-6">
         {/* Categories */}
         <div>
           <div className="flex items-center justify-between mb-3">

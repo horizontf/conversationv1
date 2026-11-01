@@ -29,7 +29,7 @@ export default function BackgroundsScreen({ points, ownedIds, activeId, onBuy, o
   }
 
   return (
-    <div className="screen-enter relative min-h-screen flex flex-col safe-top safe-bottom">
+    <div className="screen-enter app-screen relative flex flex-col safe-top safe-bottom">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-4 border-b border-slate-800/50">
         <button
@@ -45,7 +45,7 @@ export default function BackgroundsScreen({ points, ownedIds, activeId, onBuy, o
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-5">
+      <div className="flex-1 min-w-0 px-4 py-5">
         <div className="flex items-start gap-2 mb-4 text-xs text-slate-500 leading-relaxed">
           <Sparkles className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-amber-400/70" />
           <p>A kártyákkal gyűjtött kagylókért új hátlapokat válthatsz be. A megvett hátlap bármikor újra kiválasztható.</p>

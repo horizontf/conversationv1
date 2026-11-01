@@ -30,7 +30,7 @@ export default function SettingsScreen({
   const [editorOpen, setEditorOpen] = useState(false);
 
   return (
-    <div className="screen-enter relative min-h-screen flex flex-col safe-top safe-bottom">
+    <div className="screen-enter app-screen relative flex flex-col safe-top safe-bottom">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 py-4 border-b border-slate-800/50">
         <button
@@ -42,7 +42,7 @@ export default function SettingsScreen({
         <h2 className="text-xl font-bold">Beállítások</h2>
       </div>
 
-      <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-5 space-y-6">
+      <div className="flex-1 min-w-0 px-4 py-5 space-y-6">
         {/* Info */}
         <div className="rounded-2xl bg-slate-900/50 border border-slate-800 p-5">
           <div className="flex items-start gap-3">
