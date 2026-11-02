@@ -111,7 +111,25 @@ function CategoryCard(props: CategoryCardProps) {
                 ) : (
                 <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap break-words">{q}</p>
                 )}
-...
+                {props.secretUnlocked && (
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-[10px] text-slate-500">Pont:</span>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        key={n}
+                        onClick={() => props.onQuestionPointsChange(idx, n)}
+                        className={`w-5 h-5 rounded-md text-[10px] flex items-center justify-center border transition-all ${
+                          getQuestionPoints(cat, idx) === n
+                            ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white border-transparent shadow shadow-amber-500/25'
+                            : 'bg-slate-800 text-slate-400 border-slate-700'
+                        }`}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               {editIdx === idx ? (
                 <>
                   <button onClick={() => { props.onUpdateQuestion(idx, editText); setEditIdx(null); }} className="w-6 h-6 flex items-center justify-center rounded-lg text-emerald-400 flex-shrink-0 mt-0.5"><Check className="w-3.5 h-3.5" /></button>
