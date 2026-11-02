@@ -419,8 +419,8 @@ export default function GameScreen({
       </div>
 
       {/* Controls */}
-      <div className="px-4 py-3 border-b border-slate-800/50">
-        <div className="flex items-center justify-center gap-12 max-w-md mx-auto">
+      <div className="py-3 border-b border-slate-800/50">
+        <div className="flex items-center justify-between px-[25px]">
           <ControlButton
             icon={shuffleMode === 'button' ? <TapIcon className="w-7 h-7" /> : <ShakeIcon className="w-7 h-7" />}
             label="Keverés"
@@ -432,7 +432,7 @@ export default function GameScreen({
           <button
             onClick={toggleFavorite}
             disabled={!state.isFlipped || deckEmpty}
-            className={`flex flex-col items-center gap-1 transition-all active:scale-90 ${!state.isFlipped || deckEmpty ? 'opacity-30 cursor-not-allowed' : ''}`}
+            className={`flex flex-row items-center gap-4 transition-all active:scale-90 ${!state.isFlipped || deckEmpty ? 'opacity-30 cursor-not-allowed' : ''}`}
             aria-label="Kedvencekhez adás"
           >
             <span className="relative w-[3.25rem] h-[3.25rem] flex items-center justify-center rounded-2xl border bg-slate-800/80 border-slate-700/50">
@@ -643,7 +643,8 @@ interface ControlButtonProps {
 
 function ControlButton({ icon, label, onClick, onHoldStart, onHoldEnd, active, disabled, activeClassName }: ControlButtonProps) {
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex flex-row items-center gap-4">
+      <span className="text-[10px] text-slate-500 font-medium">{label}</span>
       <button
         onClick={onClick}
         onPointerDown={() => onHoldStart?.()}
@@ -661,7 +662,6 @@ function ControlButton({ icon, label, onClick, onHoldStart, onHoldEnd, active, d
       >
         {icon}
       </button>
-      <span className="text-[10px] text-slate-500 font-medium">{label}</span>
     </div>
   );
 }
