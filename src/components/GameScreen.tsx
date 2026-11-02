@@ -355,10 +355,14 @@ export default function GameScreen({
     if (!el || deckEmpty) return;
     const fit = () => {
       const max = isEmotionsCard ? 36 : 24;
+      el.style.overflowWrap = 'normal';
+      el.style.wordBreak = 'normal';
+      let fitted = false;
       for (let size = max; size >= 14; size -= 1) {
         el.style.fontSize = `${size}px`;
-        if (el.scrollHeight <= el.clientHeight + 1) break;
+        if (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1) { fitted = true; break; }
       }
+      if (!fitted) el.style.overflowWrap = 'anywhere';
     };
     fit();
     const raf = requestAnimationFrame(fit);
