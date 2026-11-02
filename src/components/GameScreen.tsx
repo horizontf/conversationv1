@@ -139,10 +139,22 @@ export default function GameScreen({
     setTimerRunning(false);
   }, [totalCards]);
 
+  // Fresh game starts with an empty table; first card is dealt from the deck.
+  const [tableEmpty, setTableEmpty] = useState(freshGame);
+  const revealFirstCard = useCallback(() => {
+    setTableEmpty(false);
+    setDealAnim('right');
+    setTimeout(() => setDealAnim(null), 320);
+  }, []);
+
   const drawFromDeck = useCallback(() => {
     if (sweepAnim) return;
     if (deckEmpty) {
       triggerZeroShake();
+      return;
+    }
+    if (tableEmpty) {
+      revealFirstCard();
       return;
     }
     const currentGi = state.cardOrder[state.currentCardIndex] as number;
@@ -153,7 +165,7 @@ export default function GameScreen({
       return;
     }
     runSweep('left', advanceRecordingDiscard, 'right');
-  }, [deckEmpty, drawLocked, sweepAnim, runSweep, advanceRecordingDiscard, triggerZeroShake, state, drawDelay]);
+  }, [deckEmpty, drawLocked, sweepAnim, runSweep, advanceRecordingDiscard, triggerZeroShake, state, drawDelay, tableEmpty, revealFirstCard]);
 
   const goPrevAnimated = useCallback(() => {
     if (drawLocked || sweepAnim) return;
