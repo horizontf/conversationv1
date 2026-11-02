@@ -142,7 +142,7 @@ function CategoryCard(props: CategoryCardProps) {
             </div>
           ))}
           <div className="flex flex-col items-center gap-2 pt-2">
-            <textarea ref={(el) => { if (el && !props.newQuestionText) el.style.height = 'auto'; }} value={props.newQuestionText} rows={1} onChange={(e) => { props.onNewQuestionChange(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${e.target.scrollHeight}px`; }} placeholder="Új kártya..." className="w-full resize-none overflow-hidden bg-slate-800 text-sm text-slate-100 px-3 py-2 rounded-xl outline-none border border-slate-700 placeholder:text-slate-600" />
+            <textarea ref={(el) => { if (el && !props.newQuestionText) el.style.height = 'auto'; }} value={props.newQuestionText} rows={1} onChange={(e) => { props.onNewQuestionChange(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${e.target.scrollHeight}px`; }} placeholder="Új kártya szövege..." className="w-full resize-none overflow-hidden bg-slate-800 text-sm text-slate-100 px-3 py-2 rounded-xl outline-none border border-slate-700 placeholder:text-slate-600" />
             <button onClick={props.onAddQuestion} className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25 text-sm font-semibold active:scale-95 transition-transform">Mentés</button>
           </div>
         </div>
