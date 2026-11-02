@@ -139,10 +139,22 @@ export default function GameScreen({
     setTimerRunning(false);
   }, [totalCards]);
 
+  // Fresh game starts with an empty table; first card is dealt from the deck.
+  const [tableEmpty, setTableEmpty] = useState(freshGame);
+  const revealFirstCard = useCallback(() => {
+    setTableEmpty(false);
+    setDealAnim('right');
+    setTimeout(() => setDealAnim(null), 320);
+  }, []);
+
   const drawFromDeck = useCallback(() => {
     if (sweepAnim) return;
     if (deckEmpty) {
       triggerZeroShake();
+      return;
+    }
+    if (tableEmpty) {
+      revealFirstCard();
       return;
     }
     const currentGi = state.cardOrder[state.currentCardIndex] as number;
@@ -153,7 +165,7 @@ export default function GameScreen({
       return;
     }
     runSweep('left', advanceRecordingDiscard, 'right');
-  }, [deckEmpty, drawLocked, sweepAnim, runSweep, advanceRecordingDiscard, triggerZeroShake, state, drawDelay]);
+  }, [deckEmpty, drawLocked, sweepAnim, runSweep, advanceRecordingDiscard, triggerZeroShake, state, drawDelay, tableEmpty, revealFirstCard]);
 
   const goPrevAnimated = useCallback(() => {
     if (drawLocked || sweepAnim) return;
@@ -176,7 +188,16 @@ export default function GameScreen({
     if (!canShuffleRef.current) return;
     setShuffleAnim(true);
     playShuffleSpin(2);
-    setTimeout(() => setShuffleAnim(false), 2000);
+    setTimeout(() => {
+      setShuffleAnim(false);
+      setTableEmpty((empty) => {
+        if (empty) {
+          setDealAnim('right');
+          setTimeout(() => setDealAnim(null), 320);
+        }
+        return false;
+      });
+    }, 2000);
     setState((prev) => ({
       ...prev,
       cardOrder: shuffleArray(Array.from({ length: prev.questions.length }, (_, i) => i)),
@@ -458,7 +479,9 @@ export default function GameScreen({
 
       {/* Card area */}
       <div className="flex flex-col items-center px-6 pt-2.5 pb-2">
-        {deckEmpty ? (
+        {tableEmpty && !deckEmpty ? (
+          <div className="w-full max-w-[300px]" style={{ aspectRatio: '5/8' }} />
+        ) : deckEmpty ? (
           <div className={`flex flex-col items-center justify-center ${zeroShake ? 'zero-shake-anim' : ''}`}>
             <span className="text-[10rem] font-bold text-slate-700 leading-none select-none">0</span>
           </div>
