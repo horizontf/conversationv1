@@ -139,7 +139,7 @@ export default function GameScreen({
       };
     });
     setTimerRunning(false);
-  }, [totalCards]);
+  }, [totalCards, state.cardOrder, state.currentCardIndex, state.favorites]);
 
   // Fresh game starts with an empty table; first card is dealt from the deck.
   const [tableEmpty, setTableEmpty] = useState(freshGame);
@@ -276,7 +276,7 @@ export default function GameScreen({
       else favorites.add(cardGlobalIndex);
       return { ...prev, favorites: Array.from(favorites) };
     });
-  }, [totalCards]);
+  }, [totalCards, state.cardOrder, state.currentCardIndex, state.favorites]);
 
   const toggleFlip = useCallback(() => {
     if (deckEmpty) return;
@@ -505,7 +505,7 @@ export default function GameScreen({
             <span className="text-[10rem] font-bold text-slate-700 leading-none select-none">0</span>
           </div>
         ) : (
-          <div className={`card-perspective w-full max-w-[300px] ${
+          <div ref={cardWrapRef} className={`card-perspective w-full max-w-[300px] ${
                 shuffleAnim ? 'shuffle-wander-anim'
                 : sweepAnim === 'left' ? 'sweep-left-anim' : sweepAnim === 'up' ? 'sweep-up-anim'
                 : sweepAnim === 'downLeft' ? 'sweep-down-left-anim' : sweepAnim === 'downRight' ? 'sweep-down-right-anim' : ''
