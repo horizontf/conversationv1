@@ -55,6 +55,7 @@ export default function GameScreen({
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const savedFavoriteCount = useState(() => loadFavoriteEntries().length)[0];
   const questionBoxRef = useRef<HTMLDivElement | null>(null);
+  const cardWrapRef = useRef<HTMLDivElement | null>(null);
 
   const totalCards = state.cardOrder.length;
   const deckEmpty = state.currentCardIndex >= totalCards;
@@ -254,6 +255,19 @@ export default function GameScreen({
   }, [shuffleMode, canShuffle, doShuffle]);
 
   const toggleFavorite = useCallback(() => {
+    const el = cardWrapRef.current;
+    const curIdx = state.cardOrder[state.currentCardIndex] as number;
+    if (el && state.currentCardIndex < totalCards && !state.favorites.includes(curIdx)) {
+      const r = el.getBoundingClientRect();
+      const ghost = el.cloneNode(true) as HTMLElement;
+      ghost.className = 'favorite-fly-anim';
+      Object.assign(ghost.style, {
+        position: 'fixed', left: `${r.left}px`, top: `${r.top}px`,
+        width: `${r.width}px`, height: `${r.height}px`, zIndex: '50', pointerEvents: 'none',
+      });
+      document.body.appendChild(ghost);
+      setTimeout(() => ghost.remove(), 600);
+    }
     setState((prev) => {
       if (prev.currentCardIndex >= totalCards) return prev;
       const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex] as number;

@@ -298,6 +298,11 @@ body {
 
 .sweep-left-anim { animation: sweepLeft 0.35s ease-in forwards; }
 .sweep-up-anim { animation: sweepUp 0.35s ease-in forwards; }
+@keyframes favoriteFly {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0.9; }
+  100% { transform: translate(85%, -110%) rotate(18deg) scale(0.4); opacity: 0; }
+}
+.favorite-fly-anim { animation: favoriteFly 0.5s ease-in forwards; }
 .sweep-down-left-anim { animation: sweepDownLeft 0.35s ease-in forwards; }
 .sweep-down-right-anim { animation: sweepDownRight 0.35s ease-in forwards; }
 .deal-right-anim { animation: dealIn 0.35s ease-out; }
