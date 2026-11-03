@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, type CSSProperties } from 'react';
 import {
   ArrowLeft,
   Hand,
@@ -47,8 +47,9 @@ export default function GameScreen({
   const [secondsLeft, setSecondsLeft] = useState(drawDelay);
   const [timerRunning, setTimerRunning] = useState(false);
   const [shakeAnim, setShakeAnim] = useState(false);
-  const [sweepAnim, setSweepAnim] = useState<'left' | 'right' | 'up' | null>(null);
+  const [sweepAnim, setSweepAnim] = useState<'left' | 'right' | 'up' | 'downLeft' | 'downRight' | null>(null);
   const [dealAnim, setDealAnim] = useState<'left' | 'right' | null>(null);
+  const [shuffleVars, setShuffleVars] = useState<CSSProperties>({});
   const [shakeHint, setShakeHint] = useState(false);
   const [zeroShake, setZeroShake] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -110,7 +111,7 @@ export default function GameScreen({
     setTimeout(() => setShakeAnim(false), 400);
   }, []);
 
-  const runSweep = useCallback((direction: 'left' | 'up', action: () => void, dealFrom: 'left' | 'right' | null = direction === 'up' ? null : direction) => {
+  const runSweep = useCallback((direction: 'left' | 'up' | 'downLeft' | 'downRight', action: () => void, dealFrom: 'left' | 'right' | null = direction === 'left' ? 'left' : null) => {
     if (drawLocked || sweepAnim) return;
     playCardFlip();
     setSweepAnim(direction);
@@ -119,7 +120,7 @@ export default function GameScreen({
       setSweepAnim(null);
       if (dealFrom) {
         setDealAnim(dealFrom);
-        setTimeout(() => setDealAnim(null), 320);
+        setTimeout(() => setDealAnim(null), 370);
       }
     }, 360);
   }, [drawLocked, sweepAnim]);
@@ -164,7 +165,7 @@ export default function GameScreen({
       shakeCard();
       return;
     }
-    runSweep('left', advanceRecordingDiscard, 'right');
+    runSweep('downLeft', advanceRecordingDiscard, 'right');
   }, [deckEmpty, drawLocked, sweepAnim, runSweep, advanceRecordingDiscard, triggerZeroShake, state, drawDelay, tableEmpty, revealFirstCard]);
 
   const goPrevAnimated = useCallback(() => {
@@ -173,7 +174,7 @@ export default function GameScreen({
     const targetIdx = state.cardOrder[state.currentCardIndex - 1] as number;
     if (!state.flippedGlobalIndexes.includes(targetIdx)) return;
     if (drawDelay > 0 && !(state.waitedGlobalIndexes ?? []).includes(targetIdx)) return;
-    runSweep('left', () => {
+    runSweep('downRight', () => {
       setState((prev) => ({
         ...prev,
         setAside: prev.setAside.filter((index) => index !== targetIdx),
@@ -186,17 +187,21 @@ export default function GameScreen({
 
   const doShuffle = useCallback(() => {
     if (!canShuffleRef.current) return;
+    const r = (n: number) => `${Math.round((Math.random() * 2 - 1) * n)}`;
+    const vars: Record<string, string> = {};
+    for (let i = 1; i <= 4; i++) {
+      vars[`--sx${i}`] = `${r(45)}%`;
+      vars[`--sy${i}`] = `${r(30)}%`;
+      vars[`--sr${i}`] = `${r(20)}deg`;
+    }
+    setShuffleVars(vars as CSSProperties);
     setShuffleAnim(true);
     playShuffleSpin(2);
     setTimeout(() => {
       setShuffleAnim(false);
-      setTableEmpty((empty) => {
-        if (empty) {
-          setDealAnim('right');
-          setTimeout(() => setDealAnim(null), 320);
-        }
-        return false;
-      });
+      setTableEmpty(false);
+      setDealAnim('right');
+      setTimeout(() => setDealAnim(null), 370);
     }, 2000);
     setState((prev) => ({
       ...prev,
@@ -394,7 +399,7 @@ export default function GameScreen({
   const backColor = darkenColor(catColor, 0.5);
 
   const activeBg = BACKGROUNDS.find((b) => b.id === activeBackgroundId);
-  const backStyle: React.CSSProperties = activeBg
+  const backStyle: CSSProperties = activeBg
     ? activeBg.kind === 'photo'
       ? { backgroundImage: activeBg.css, backgroundSize: 'cover', backgroundPosition: 'center', border: `2px solid ${backColor}` }
       : { background: activeBg.css, border: `2px solid ${backColor}` }
@@ -479,7 +484,7 @@ export default function GameScreen({
 
       {/* Card area */}
       <div className="flex flex-col items-center px-6 pt-2.5 pb-2">
-        {tableEmpty && !deckEmpty ? (
+        {tableEmpty && !deckEmpty && !shuffleAnim ? (
           <div className="w-full max-w-[300px]" style={{ aspectRatio: '5/8' }} />
         ) : deckEmpty ? (
           <div className={`flex flex-col items-center justify-center ${zeroShake ? 'zero-shake-anim' : ''}`}>
@@ -487,10 +492,12 @@ export default function GameScreen({
           </div>
         ) : (
           <div className={`card-perspective w-full max-w-[300px] ${
-                sweepAnim === 'left' ? 'sweep-left-anim' : sweepAnim === 'up' ? 'sweep-up-anim' : ''
-              } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`} style={{ aspectRatio: '5/8' }}>
+                shuffleAnim ? 'shuffle-wander-anim'
+                : sweepAnim === 'left' ? 'sweep-left-anim' : sweepAnim === 'up' ? 'sweep-up-anim'
+                : sweepAnim === 'downLeft' ? 'sweep-down-left-anim' : sweepAnim === 'downRight' ? 'sweep-down-right-anim' : ''
+              } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`} style={{ aspectRatio: '5/8', ...shuffleVars }}>
             <div
-              className={`card-inner relative w-full h-full ${state.isFlipped ? 'flipped' : ''} ${shuffleAnim ? 'shuffling shuffle-anim' : ''} ${shakeAnim ? 'shake-anim' : ''}`}
+              className={`card-inner relative w-full h-full ${state.isFlipped ? 'flipped' : ''} ${shuffleAnim || dealAnim ? 'shuffling' : ''} ${shakeAnim ? 'shake-anim' : ''}`}
               onClick={handleCardTap}
               onTouchStart={(e) => {
                 const t = e.touches[0]!;
