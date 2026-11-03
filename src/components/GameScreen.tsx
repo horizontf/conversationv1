@@ -139,7 +139,7 @@ export default function GameScreen({
       };
     });
     setTimerRunning(false);
-  }, [totalCards, state.cardOrder, state.currentCardIndex, state.favorites]);
+  }, [totalCards]);
 
   // Fresh game starts with an empty table; first card is dealt from the deck.
   const [tableEmpty, setTableEmpty] = useState(freshGame);
