@@ -261,20 +261,48 @@ body {
   100% { transform: translateY(-60%) scale(0.7); opacity: 0; }
 }
 
+/* Towards the Kész button (bottom left) */
+@keyframes sweepDownLeft {
+  0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: translate(-75%, 95%) scale(0.25) rotate(-18deg); opacity: 0; }
+}
+
+/* Towards the Pakli button (bottom right) */
+@keyframes sweepDownRight {
+  0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: translate(75%, 95%) scale(0.25) rotate(18deg); opacity: 0; }
+}
+
+/* From the Pakli button (bottom right) */
 @keyframes dealIn {
-  0% { transform: translate(70%, -90%) scale(0.85) rotate(12deg); opacity: 0; }
+  0% { transform: translate(75%, 95%) scale(0.25) rotate(18deg); opacity: 0; }
   100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
 }
 
+/* From the Kész button (bottom left) */
 @keyframes dealInFromLeft {
-  0% { transform: translate(-70%, -90%) scale(0.85) rotate(-12deg); opacity: 0; }
+  0% { transform: translate(-75%, 95%) scale(0.25) rotate(-18deg); opacity: 0; }
   100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Shuffle: wander from the deck in 4 random directions, then back into the deck */
+@keyframes shuffleWander {
+  0% { transform: translate(75%, 95%) scale(0.25); opacity: 0; }
+  10% { transform: translate(0, 0) scale(0.8); opacity: 1; }
+  27% { transform: translate(var(--sx1), var(--sy1)) rotate(var(--sr1)) scale(0.8); }
+  44% { transform: translate(var(--sx2), var(--sy2)) rotate(var(--sr2)) scale(0.8); }
+  61% { transform: translate(var(--sx3), var(--sy3)) rotate(var(--sr3)) scale(0.8); }
+  78% { transform: translate(var(--sx4), var(--sy4)) rotate(var(--sr4)) scale(0.8); }
+  100% { transform: translate(75%, 95%) scale(0.25) rotate(18deg); opacity: 0; }
 }
 
 .sweep-left-anim { animation: sweepLeft 0.35s ease-in forwards; }
 .sweep-up-anim { animation: sweepUp 0.35s ease-in forwards; }
-.deal-right-anim { animation: dealIn 0.3s ease-out; }
-.deal-left-anim { animation: dealInFromLeft 0.3s ease-out; }
+.sweep-down-left-anim { animation: sweepDownLeft 0.35s ease-in forwards; }
+.sweep-down-right-anim { animation: sweepDownRight 0.35s ease-in forwards; }
+.deal-right-anim { animation: dealIn 0.35s ease-out; }
+.deal-left-anim { animation: dealInFromLeft 0.35s ease-out; }
+.shuffle-wander-anim { animation: shuffleWander 2s ease-in-out forwards; }
 
 /* Card shake when draw is locked */
 @keyframes shakeCard {
