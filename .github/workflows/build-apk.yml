@@ -24,10 +24,21 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: Install Capacitor
+      - name: Install and Configure Capacitor
         run: |
           mkdir -p dist && touch dist/index.html
           npm install @capacitor/core @capacitor/cli @capacitor/android
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.beszelgetokartyak.app",
+            "appName": "Beszelgetokartyak",
+            "webDir": "dist",
+            "server": {
+              "url": "https://conversationv1.lovable.app",
+              "cleartext": false
+            }
+          }
+          EOF
           npx cap add android
 
       - name: Build APK with Gradle
