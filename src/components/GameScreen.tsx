@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, type CSSProperties } from 'react';
 import {
   ArrowLeft,
   Hand,
@@ -49,7 +49,7 @@ export default function GameScreen({
   const [shakeAnim, setShakeAnim] = useState(false);
   const [sweepAnim, setSweepAnim] = useState<'left' | 'right' | 'up' | 'downLeft' | 'downRight' | null>(null);
   const [dealAnim, setDealAnim] = useState<'left' | 'right' | null>(null);
-  const [shuffleVars, setShuffleVars] = useState<React.CSSProperties>({});
+  const [shuffleVars, setShuffleVars] = useState<CSSProperties>({});
   const [shakeHint, setShakeHint] = useState(false);
   const [zeroShake, setZeroShake] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -194,7 +194,7 @@ export default function GameScreen({
       vars[`--sy${i}`] = `${r(30)}%`;
       vars[`--sr${i}`] = `${r(20)}deg`;
     }
-    setShuffleVars(vars as React.CSSProperties);
+    setShuffleVars(vars as CSSProperties);
     setShuffleAnim(true);
     playShuffleSpin(2);
     setTimeout(() => {
@@ -399,7 +399,7 @@ export default function GameScreen({
   const backColor = darkenColor(catColor, 0.5);
 
   const activeBg = BACKGROUNDS.find((b) => b.id === activeBackgroundId);
-  const backStyle: React.CSSProperties = activeBg
+  const backStyle: CSSProperties = activeBg
     ? activeBg.kind === 'photo'
       ? { backgroundImage: activeBg.css, backgroundSize: 'cover', backgroundPosition: 'center', border: `2px solid ${backColor}` }
       : { background: activeBg.css, border: `2px solid ${backColor}` }
