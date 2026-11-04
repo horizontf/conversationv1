@@ -50,6 +50,11 @@ export default function GameScreen({
   const [sweepAnim, setSweepAnim] = useState<'left' | 'right' | 'up' | 'downLeft' | 'downRight' | null>(null);
   const [dealAnim, setDealAnim] = useState<'left' | 'right' | null>(null);
   const [shuffleVars, setShuffleVars] = useState<CSSProperties>({});
+  const [shuffleGhosts, setShuffleGhosts] = useState<{ color: string; vars: CSSProperties }[]>([]);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const categoriesRef = useRef(categories);
+  categoriesRef.current = categories;
   const [shakeHint, setShakeHint] = useState(false);
   const [zeroShake, setZeroShake] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -196,14 +201,27 @@ export default function GameScreen({
       vars[`--sr${i}`] = `${r(20)}deg`;
     }
     setShuffleVars(vars as CSSProperties);
+    const catIds = Array.from(new Set(stateRef.current.questions.map((q) => q.categoryId)));
+    const ghosts = [0, 1].map(() => {
+      const gv: Record<string, string> = {};
+      for (let i = 1; i <= 4; i++) {
+        gv[`--sx${i}`] = `${r(45)}%`;
+        gv[`--sy${i}`] = `${r(30)}%`;
+        gv[`--sr${i}`] = `${r(20)}deg`;
+      }
+      const id = catIds[Math.floor(Math.random() * catIds.length)];
+      const c = categoriesRef.current.find((cat) => cat.id === id)?.color ?? '#f59e0b';
+      return { color: darkenColor(c, 0.5), vars: gv as CSSProperties };
+    });
+    setShuffleGhosts(ghosts);
     setShuffleAnim(true);
-    playShuffleSpin(2);
+    playShuffleSpin(3);
     setTimeout(() => {
       setShuffleAnim(false);
       setTableEmpty(false);
       setDealAnim('right');
       setTimeout(() => setDealAnim(null), 370);
-    }, 2000);
+    }, 3000);
     setState((prev) => ({
       ...prev,
       cardOrder: shuffleArray(Array.from({ length: prev.questions.length }, (_, i) => i)),
@@ -497,19 +515,30 @@ export default function GameScreen({
       </div>
 
       {/* Card area */}
-      <div className="flex flex-col items-center px-6 pt-2.5 pb-2">
+      <div className="relative flex flex-col items-center px-6 pt-2.5 pb-2">
+        {shuffleAnim && shuffleGhosts.map((g, i) => (
+          <div
+            key={i}
+            className="shuffle-wander-anim absolute left-0 right-0 mx-auto top-2.5 rounded-3xl overflow-hidden pointer-events-none"
+            style={{ aspectRatio: '5/8', width: 'min(100%, 460px, max(200px, calc((100dvh - 300px) * 0.625)))', ...backStyle, border: `2px solid ${g.color}`, animationDelay: `${(i + 1) * 0.5}s`, opacity: 0, ...g.vars }}
+          >
+            <svg className="absolute inset-0 w-full h-full opacity-[0.18]" viewBox="0 0 200 280" fill="none">
+              {[90, 70, 50, 30, 10].map((r) => <circle key={r} cx="100" cy="140" r={r} stroke={g.color} strokeWidth="2" />)}
+            </svg>
+          </div>
+        ))}
         {tableEmpty && !deckEmpty && !shuffleAnim ? (
-          <div className="w-full max-w-[300px]" style={{ aspectRatio: '5/8' }} />
+          <div style={{ aspectRatio: '5/8', width: 'min(100%, 460px, max(200px, calc((100dvh - 300px) * 0.625)))' }} />
         ) : deckEmpty ? (
           <div className={`flex flex-col items-center justify-center ${zeroShake ? 'zero-shake-anim' : ''}`}>
             <span className="text-[10rem] font-bold text-slate-700 leading-none select-none">0</span>
           </div>
         ) : (
-          <div ref={cardWrapRef} className={`card-perspective w-full max-w-[300px] ${
+          <div ref={cardWrapRef} className={`card-perspective ${
                 shuffleAnim ? 'shuffle-wander-anim'
                 : sweepAnim === 'left' ? 'sweep-left-anim' : sweepAnim === 'up' ? 'sweep-up-anim'
                 : sweepAnim === 'downLeft' ? 'sweep-down-left-anim' : sweepAnim === 'downRight' ? 'sweep-down-right-anim' : ''
-              } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`} style={{ aspectRatio: '5/8', ...shuffleVars }}>
+              } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`} style={{ aspectRatio: '5/8', width: 'min(100%, 460px, max(200px, calc((100dvh - 300px) * 0.625)))', ...shuffleVars }}>
             <div
               className={`card-inner relative w-full h-full ${state.isFlipped ? 'flipped' : ''} ${shuffleAnim || dealAnim ? 'shuffling' : ''} ${shakeAnim ? 'shake-anim' : ''}`}
               onClick={handleCardTap}

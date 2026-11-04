@@ -258,7 +258,7 @@ body {
 
 @keyframes sweepUp {
   0% { transform: translateY(0) scale(1); opacity: 1; }
-  100% { transform: translateY(-60%) scale(0.7); opacity: 0; }
+  100% { transform: translate(-70%, -80%) scale(0.7) rotate(-20deg); opacity: 0; }
 }
 
 /* Towards the Kész button (bottom left) */
@@ -307,7 +307,7 @@ body {
 .sweep-down-right-anim { animation: sweepDownRight 0.35s ease-in forwards; }
 .deal-right-anim { animation: dealIn 0.35s ease-out; }
 .deal-left-anim { animation: dealInFromLeft 0.35s ease-out; }
-.shuffle-wander-anim { animation: shuffleWander 2s ease-in-out forwards; }
+.shuffle-wander-anim { animation: shuffleWander 2s ease-in-out both; }
 
 /* Card shake when draw is locked */
 @keyframes shakeCard {
