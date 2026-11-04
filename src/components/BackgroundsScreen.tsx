@@ -38,7 +38,7 @@ export default function BackgroundsScreen({ points, ownedIds, activeId, onBuy, o
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h2 className="text-xl font-bold flex-1">Háttér</h2>
+        <h2 className="text-xl font-bold flex-1">Bolt</h2>
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30">
           <ShellFanIcon className="w-4 h-4 text-amber-400" />
           <span className="text-sm font-bold text-amber-400">{points}</span>
@@ -56,8 +56,14 @@ export default function BackgroundsScreen({ points, ownedIds, activeId, onBuy, o
           <div
             className={`rounded-2xl overflow-hidden border transition-all ${activeId === null ? 'border-amber-400 ring-2 ring-amber-400/40' : 'border-slate-700'}`}
           >
-            <div className="relative aspect-[3/4] bg-slate-800 flex items-center justify-center">
-              <span className="text-slate-400 text-xs">Alap hátlap</span>
+            <div className="relative aspect-[3/4] flex items-center justify-center" style={{ backgroundColor: '#94a3b8' }}>
+              <svg className="absolute inset-0 w-full h-full opacity-[0.18]" viewBox="0 0 200 280" fill="none" preserveAspectRatio="xMidYMid meet">
+                {[90, 70, 50, 30, 10].map((r) => <circle key={r} cx="100" cy="140" r={r} stroke="#7a5200" strokeWidth="2" />)}
+                <path d="M20 60 Q100 20 180 60" stroke="#7a5200" strokeWidth="1.5" fill="none" />
+                <path d="M20 220 Q100 260 180 220" stroke="#7a5200" strokeWidth="1.5" fill="none" />
+                <path d="M40 40 L160 40" stroke="#7a5200" strokeWidth="1" />
+                <path d="M40 240 L160 240" stroke="#7a5200" strokeWidth="1" />
+              </svg>
               {activeId === null && (
                 <span className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded-md bg-amber-400 text-[10px] font-semibold text-slate-900">
                   Aktív

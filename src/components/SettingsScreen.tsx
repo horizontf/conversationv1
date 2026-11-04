@@ -39,7 +39,7 @@ export default function SettingsScreen({
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h2 className="text-xl font-bold">Beállítások</h2>
+        <h2 className="text-xl font-bold">Műhely</h2>
       </div>
 
       <div className="flex-1 min-w-0 px-4 py-5 space-y-6">

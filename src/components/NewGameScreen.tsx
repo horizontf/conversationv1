@@ -57,18 +57,24 @@ export default function NewGameScreen({
       <div className="flex-1 min-w-0 px-4 py-5 space-y-6">
         {/* Categories */}
         <div>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wide">
-              Kategóriák
-            </h3>
-            <span className="text-xs text-slate-500">{selected.size} kiválasztva</span>
-          </div>
-
           {/* Category toggles */}
           <div className="space-y-2.5">
-            {categories.map((cat) => {
+            {categories.map((cat, idx) => {
               const isSelected = selected.has(cat.id);
+              const header = idx === 0 && cat.id !== 'emotion_faces'
+                ? 'Szöveg kártyák'
+                : cat.id === 'emotion_faces'
+                ? 'Képes kártyák'
+                : categories.length > 3 && idx === categories.length - 2
+                ? 'Egyéb'
+                : null;
               return (
+                <div key={cat.id}>
+                {header && (
+                  <h3 className={`text-sm font-semibold text-slate-300 uppercase tracking-wide mb-3 ${idx > 0 ? 'pt-3' : ''}`}>
+                    {header}
+                  </h3>
+                )}
                 <button
                   key={cat.id}
                   onClick={() => toggle(cat.id)}
@@ -96,6 +102,7 @@ export default function NewGameScreen({
                   </span>
                   <span className="text-xs text-slate-500">{cat.questions.length}</span>
                 </button>
+                </div>
               );
             })}
           </div>

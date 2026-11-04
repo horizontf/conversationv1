@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Plus, Trash2, Check, X, ChevronDown, ChevronRight, Pencil, FolderPlus, Layers, FolderOpen, Hourglass, Star, Gem } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Plus, Trash2, Check, X, ChevronDown, ChevronRight, Pencil, FolderPlus, Layers, FolderOpen, Hourglass, Star, Copy } from 'lucide-react';
 import type { CardCategory, CardMenu } from '@/types';
 import { getQuestionPoints, getCategoryPoints } from '@/gameUtils';
 import { BACKGROUNDS } from '@/backgrounds';
@@ -170,7 +170,9 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
   const [newMenuColor, setNewMenuColor] = useState(COLOR_OPTIONS[1]);
   const [editingMenuId, setEditingMenuId] = useState<string | null>(null);
   const [editMenuName, setEditMenuName] = useState('');
-  const [savedFlash, setSavedFlash] = useState(false);
+  const [copiedFlash, setCopiedFlash] = useState(false);
+  const [copyIds, setCopyIds] = useState<Set<string>>(new Set());
+  const firstRun = useRef(true);
   const [newCatPoints, setNewCatPoints] = useState(1);
 
   const groupedCategories = localMenus
@@ -285,11 +287,30 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
     setLocalCategories((prev) => prev.map((category): CardCategory => category.menuId === menuId ? { ...category, menuId: undefined as unknown as string } : category));
   }
 
-  function handleSave() {
+  useEffect(() => {
+    if (firstRun.current) { firstRun.current = false; return; }
     onSave(localCategories);
     onSaveMenus(localMenus);
-    setSavedFlash(true);
-    setTimeout(() => setSavedFlash(false), 1500);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [localCategories, localMenus]);
+
+  async function copySelected() {
+    const text = localCategories
+      .filter((c) => copyIds.has(c.id))
+      .flatMap((c) => c.questions)
+      .join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    setCopiedFlash(true);
+    setTimeout(() => setCopiedFlash(false), 1500);
   }
 
   function makeCardProps(cat: CardCategory, menuName?: string) {
@@ -378,7 +399,7 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
       {/* New category */}
       {showNewCategory && (
         <div className="rounded-2xl border border-amber-500/30 overflow-hidden bg-amber-500/5 p-4 space-y-3">
-          <button onClick={handleNewCategoryClick} className="flex items-center gap-2 text-sm font-semibold text-amber-400"><Plus className="w-4 h-4" /> Új kategória</button>
+          <button onClick={handleNewCategoryClick} className="flex items-center gap-2 text-sm font-semibold text-amber-400"><Plus className="w-4 h-4" /> Új pakli</button>
           <input value={newCatName} onChange={(e) => setNewCatName(e.target.value)} placeholder="Új pakli neve..." className="w-full bg-slate-800 text-sm text-slate-100 px-3 py-2.5 rounded-xl outline-none border border-slate-700 placeholder:text-slate-600" />
           <div className="flex items-center gap-2">
             <Star className="w-4 h-4 text-amber-400" />
@@ -415,7 +436,7 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
 
       {!showNewCategory && (
         <button onClick={handleNewCategoryClick} className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl border-2 border-dashed border-slate-700 text-slate-400 text-sm font-medium hover:border-amber-500/50 hover:text-amber-400 transition-colors active:scale-[0.98]">
-          <Plus className="w-5 h-5" /> Új kategória
+          <Plus className="w-5 h-5" /> Új pakli
         </button>
       )}
 
@@ -491,13 +512,30 @@ export default function CardEditorSection({ categories, menus, onSave, onSaveMen
         </div>
       )}
 
-      {/* Save */}
-      <div className="flex justify-center">
-        <button onClick={handleSave} className={`w-1/4 flex items-center justify-center gap-2 py-4 rounded-2xl text-sm font-semibold transition-all active:scale-[0.98] ${savedFlash ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25'}`}>
-          <Check className="w-4 h-4" />
-          {savedFlash ? 'Elmentve' : 'Mentés'}
-        </button>
-      </div>
+      {advancedUnlocked && (
+        <div className="rounded-2xl border border-emerald-500/30 bg-slate-900/50 p-4 space-y-2">
+          <div className="flex items-center gap-2">
+            <Copy className="w-4 h-4 text-emerald-300" />
+            <p className="text-sm font-semibold text-slate-200">Paklik szövegének másolása</p>
+          </div>
+          <div className="max-h-56 overflow-y-auto no-scrollbar space-y-1.5">
+            {localCategories.map((cat) => (
+              <label key={cat.id} className="flex items-center gap-2 text-xs text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={copyIds.has(cat.id)}
+                  onChange={() => setCopyIds((prev) => { const n = new Set(prev); if (n.has(cat.id)) n.delete(cat.id); else n.add(cat.id); return n; })}
+                  className="accent-emerald-500"
+                />
+                <span className="truncate">{cat.name}</span>
+              </label>
+            ))}
+          </div>
+          <button onClick={copySelected} disabled={copyIds.size === 0} className="w-full py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-sm font-semibold disabled:opacity-40">
+            {copiedFlash ? 'Vágólapra másolva' : 'Kijelöltek másolása vágólapra'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

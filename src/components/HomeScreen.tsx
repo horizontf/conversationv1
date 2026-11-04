@@ -56,7 +56,7 @@ export default function HomeScreen({
       <div className="relative z-10 w-full max-w-sm space-y-3 flex flex-col items-center">
         <MenuButton
           icon={<Play className="w-5 h-5" />}
-          label="Kérdések"
+          label="Játék"
           onClick={onNewGame}
           primary
         />
@@ -84,12 +84,12 @@ export default function HomeScreen({
         ))}
         <MenuButton
           icon={<Image className="w-5 h-5" />}
-          label="Hátlap"
+          label="Bolt"
           onClick={onBackgrounds}
         />
         <MenuButton
           icon={<Settings className="w-5 h-5" />}
-          label="Beállítások"
+          label="Műhely"
           onClick={onSettings}
         />
         <MenuButton
