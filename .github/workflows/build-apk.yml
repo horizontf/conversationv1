@@ -30,7 +30,7 @@ jobs:
         run: |
           mkdir -p dist && touch dist/index.html
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          echo '{"appId":"com.beszelgetokartyak.app2","appName":"Beszelgetokartyak","webDir":"dist","server":{"url":"https://conversationv1.lovable.app","cleartext":false}}' > capacitor.config.json
+          echo '{"appId":"com.beszelgetokartyak.app2","appName":"Beszelgetokartyak","webDir":"dist","server":{"url":"https://conversationv1.lovable.app","cleartext":false,"allowNavigation":["conversationv1.lovable.app"]}}' > capacitor.config.json
           npx cap add android
 
       - name: Fix Kotlin duplicates
