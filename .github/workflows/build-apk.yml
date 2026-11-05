@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+
 permissions:
   contents: write
 
@@ -21,7 +22,7 @@ jobs:
           node-version: 20
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'zulu'
           java-version: '21'
@@ -30,7 +31,7 @@ jobs:
         run: |
           mkdir -p dist && touch dist/index.html
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          echo '{"appId":"com.beszelgetokartyak.app2","appName":"Beszelgetokartyak","webDir":"dist","server":{"url":"https://conversationv1.lovable.app","cleartext":false,"allowNavigation":["conversationv1.lovable.app"]}}' > capacitor.config.json
+          echo '{"appId":"com.beszelgetokartyak.app2","appName":"Beszelgetokartyak","webDir":"dist","server":{"url":"https://conversationv1.lovable.app","cleartext":false,"allowNavigation":["*.lovable.app","*.lovable.dev","*.lovableproject.com"]}}' > capacitor.config.json
           npx cap add android
 
       - name: Fix Kotlin duplicates
@@ -52,4 +53,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
+          files: android/app/build/outputs/apk/debug/app-debug.apk
           files: android/app/build/outputs/apk/debug/app-debug.apk
