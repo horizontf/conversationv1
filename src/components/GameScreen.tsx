@@ -221,7 +221,7 @@ export default function GameScreen({
       setTableEmpty(false);
       setDealAnim('right');
       setTimeout(() => setDealAnim(null), 370);
-    }, 3000);
+    }, 5000);
     setState((prev) => ({
       ...prev,
       cardOrder: shuffleArray(Array.from({ length: prev.questions.length }, (_, i) => i)),
