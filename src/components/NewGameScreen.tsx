@@ -18,7 +18,7 @@ export default function NewGameScreen({
   initialMixMode,
   onStart,
   onBack,
-  title = 'Új játék',
+  title = 'Játék',
 }: NewGameScreenProps) {
   const [selected, setSelected] = useState<Set<string>>(new Set(initialSelected));
   const [mixMode] = useState<MixMode>(initialMixMode);

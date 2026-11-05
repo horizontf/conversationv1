@@ -24,7 +24,6 @@ export default function HomeScreen({
   onMenu,
   onBackgrounds,
 }: HomeScreenProps) {
-  const emotionsMenu = menus.find((m) => m.id === EMOTIONS_MENU_ID);
   const otherMenus = menus.filter((m) => m.id !== EMOTIONS_MENU_ID);
   return (
     <div className="screen-enter app-screen home-screen relative flex flex-col items-center justify-center px-6 safe-top safe-bottom">
@@ -60,19 +59,12 @@ export default function HomeScreen({
           onClick={onNewGame}
           primary
         />
-        {emotionsMenu && (
-          <MenuButton
-            icon={<Play className="w-5 h-5" />}
-            label={emotionsMenu.name}
-            onClick={() => onMenu(emotionsMenu)}
-            primary
-          />
-        )}
         <MenuButton
           icon={<RotateCcw className="w-5 h-5" />}
           label="Folytatás"
           onClick={onContinue}
           disabled={!hasSaved}
+          primary
         />
         {otherMenus.map((menu) => (
           <MenuButton
