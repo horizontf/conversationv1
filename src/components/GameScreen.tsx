@@ -526,7 +526,13 @@ export default function GameScreen({
           </div>
         ))}
         {tableEmpty && !deckEmpty && !shuffleAnim ? (
-          <div style={{ aspectRatio: '5/8', width: 'min(100%, 460px, max(200px, calc((100dvh - 300px) * 0.625)))' }} />
+          <div
+            className="flex flex-col items-center justify-center text-center text-slate-500 text-xs font-[350] select-none"
+            style={{ aspectRatio: '5/8', width: 'min(100%, 460px, max(200px, calc((100dvh - 300px) * 0.625)))' }}
+          >
+            <span>Koppints a</span>
+            <span>paklira</span>
+          </div>
         ) : deckEmpty ? (
           <div className={`flex flex-col items-center justify-center ${zeroShake ? 'zero-shake-anim' : ''}`}>
             <span className="text-[13rem] font-[350] line-through text-slate-700 leading-none select-none">0</span>
