@@ -202,7 +202,7 @@ export default function GameScreen({
     }
     setShuffleVars(vars as CSSProperties);
     const catIds = Array.from(new Set(stateRef.current.questions.map((q) => q.categoryId)));
-    const ghosts = [0, 1].map(() => {
+    const ghosts = [0, 1, 2, 3].map(() => {
       const gv: Record<string, string> = {};
       for (let i = 1; i <= 4; i++) {
         gv[`--sx${i}`] = `${r(45)}%`;
@@ -221,7 +221,7 @@ export default function GameScreen({
       setTableEmpty(false);
       setDealAnim('right');
       setTimeout(() => setDealAnim(null), 370);
-    }, 5000);
+    }, 6000);
     setState((prev) => ({
       ...prev,
       cardOrder: shuffleArray(Array.from({ length: prev.questions.length }, (_, i) => i)),
