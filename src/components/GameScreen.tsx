@@ -57,7 +57,7 @@ export default function GameScreen({
   categoriesRef.current = categories;
   const [shakeHint, setShakeHint] = useState(false);
   const [zeroShake, setZeroShake] = useState(false);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number; time: number; guarded: boolean } | null>(null);
   const savedFavoriteCount = useState(() => loadFavoriteEntries().length)[0];
   const questionBoxRef = useRef<HTMLDivElement | null>(null);
   const cardWrapRef = useRef<HTMLDivElement | null>(null);
@@ -231,7 +231,7 @@ export default function GameScreen({
     setTimerRunning(false);
   }, []);
 
-  const [shuffleMode, setShuffleMode] = useState<'button' | 'shake'>('button');
+  const [shuffleMode, setShuffleMode] = useState<'button' | 'shake'>('shake');
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdProgressRef = useRef(false);
 
@@ -531,7 +531,7 @@ export default function GameScreen({
           <div style={{ aspectRatio: '5/8', width: 'min(100%, 460px, max(200px, calc((100dvh - 300px) * 0.625)))' }} />
         ) : deckEmpty ? (
           <div className={`flex flex-col items-center justify-center ${zeroShake ? 'zero-shake-anim' : ''}`}>
-            <span className="text-[10rem] font-bold text-slate-700 leading-none select-none">0</span>
+            <span className="text-[13rem] font-[350] line-through text-slate-700 leading-none select-none">0</span>
           </div>
         ) : (
           <div ref={cardWrapRef} className={`card-perspective ${
@@ -544,7 +544,13 @@ export default function GameScreen({
               onClick={handleCardTap}
               onTouchStart={(e) => {
                 const t = e.touches[0]!;
-                touchStartRef.current = { x: t.clientX, y: t.clientY };
+                const rect = e.currentTarget.getBoundingClientRect();
+                const EDGE = 50;
+                const inEdge = t.clientX - rect.left < EDGE || rect.right - t.clientX < EDGE
+                  || t.clientY - rect.top < EDGE || rect.bottom - t.clientY < EDGE;
+                const box = questionBoxRef.current;
+                const scrollable = !!box && box.scrollHeight > box.clientHeight + 1;
+                touchStartRef.current = { x: t.clientX, y: t.clientY, time: Date.now(), guarded: scrollable && !inEdge };
               }}
               onTouchEnd={(e) => {
                 const start = touchStartRef.current;
@@ -553,6 +559,11 @@ export default function GameScreen({
                 const dx = t.clientX - start.x;
                 const dy = t.clientY - start.y;
                 touchStartRef.current = null;
+                if (start.guarded) {
+                  const dt = Math.max(1, Date.now() - start.time);
+                  const speed = Math.hypot(dx, dy) / dt;
+                  if (speed < 0.8) return;
+                }
                 if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
                   if (dx < 0) handleLeftSweep();
                   else handleRightSweep();

@@ -1,7 +1,14 @@
-- [x] Verify question-card backgrounds in a mixed emotion/question deck.
-- [x] Collect every src source file and package.json into one complete, code-block-formatted source export.
-- [x] Replace the seashell silhouette without changing icon sizes.
-- [x] Fix and verify clipped Arckifejezések captions after flipping.
-- [x] Fix discarded-pile counts after recalling cards and verify waiting for new cards during replay.
-- [x] Fix phone page scrolling and verify all screens remain reachable on small viewports.
-- [x] Provide the published project URL for testing.
+- [x] 1. Görgethető kártyák: sebességfigyelés + fix 50 px szélső sáv eldobáshoz.
+- [x] 2. Elfogyott pakli „0”: fele vastag, 30%-kal nagyobb, áthúzott.
+- [ ] 3. Keverés: 5 kártya 1 mp fel, 2 mp szóródás (0,5 mp eltolás), vissza a pakliba.
+- [ ] 4. Elülső kártyakeret = hátlap kerete.
+- [ ] 5. Kedvencek a Műhely menüben.
+- [ ] 6. Keverés után „Koppints a paklira” felirat.
+- [ ] 7. Első kártya visszatehető a pakliba; utána újra a felirat (0-hoz hasonló betű, 12 px).
+- [ ] 8. Kártya ikon a Műhely és játék menü kategóriáinál.
+- [ ] 9. Viselkedés a képes paklikhoz.
+- [ ] 10. Mobil böngészős képernyőillesztés.
+- [ ] 11. Keverés közben ne forduljon fel az első lap.
+- [x] 12. Alapértelmezett keverés: rázás.
+- [ ] 13. Kártya 1,5 ikonnyival magasabb, 3 kagylóval szélesebb, fele belső margó.
+- [ ] 14. Felső sáv: vissza nyíl mellett Keverés, házikó bal oldalán Kedvencek, feliratok alul, „Keverés váltás 5s”.
