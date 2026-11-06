@@ -241,7 +241,7 @@ export default function GameScreen({
     holdTimerRef.current = setTimeout(() => {
       holdProgressRef.current = true;
       setShuffleMode((m) => (m === 'button' ? 'shake' : 'button'));
-    }, 3000);
+    }, 2000);
   }, [canShuffle]);
 
   const handleShufflePressEnd = useCallback(() => {
@@ -520,7 +520,7 @@ export default function GameScreen({
           <div
             key={i}
             className="shuffle-wander-anim absolute left-0 right-0 mx-auto top-2.5 rounded-3xl overflow-hidden pointer-events-none"
-            style={{ aspectRatio: '5/8', width: 'min(100%, 460px, max(200px, calc((100dvh - 300px) * 0.625)))', ...backStyle, border: `2px solid ${g.color}`, animationDelay: `${(i + 1) * 0.5}s`, opacity: 0, ...g.vars }}
+            style={{ aspectRatio: '5/8', width: 'min(100%, 460px, max(200px, calc((100dvh - 300px) * 0.625)))', ...backStyle, border: `2px solid ${g.color}`, animationDelay: `${(i + 1) * 0.2}s`, opacity: 0, ...g.vars }}
           >
             <svg className="absolute inset-0 w-full h-full opacity-[0.18]" viewBox="0 0 200 280" fill="none">
               {[90, 70, 50, 30, 10].map((r) => <circle key={r} cx="100" cy="140" r={r} stroke={g.color} strokeWidth="2" />)}
