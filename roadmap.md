@@ -1,6 +1,7 @@
 - [x] 1. Görgethető kártyák: sebességfigyelés + fix 50 px szélső sáv eldobáshoz.
 - [x] 2. Elfogyott pakli „0”: fele vastag, 30%-kal nagyobb, áthúzott.
-- [ ] 3. Keverés: 5 kártya 1 mp fel, 2 mp szóródás (0,5 mp eltolás), vissza a pakliba.
+- [x] 3. Kategóriák: Szöveg kártyák, Képes kártyák (arckifejezések, viselkedés), Egyéb (kedvencek).
+- [ ] 3a. Keverés: 5 kártya 1 mp fel, 2 mp szóródás (0,5 mp eltolás), vissza a pakliba.
 - [ ] 4. Elülső kártyakeret = hátlap kerete.
 - [ ] 5. Kedvencek a Műhely menüben.
 - [ ] 6. Keverés után „Koppints a paklira” felirat.

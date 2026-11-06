@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Check, ChevronRight } from 'lucide-react';
 import type { CardCategory, MixMode } from '../types';
-import { getCategoryPoints } from '../gameUtils';
+import { getCategoryPoints, FAVORITES_CATEGORY_ID } from '../gameUtils';
 
 interface NewGameScreenProps {
   categories: CardCategory[];
@@ -59,14 +59,15 @@ export default function NewGameScreen({
         <div>
           {/* Category toggles */}
           <div className="space-y-2.5">
-            {categories.map((cat, idx) => {
+            {(() => {
+              const groupOf = (id: string) =>
+                id === FAVORITES_CATEGORY_ID ? 2 : id.startsWith('emotion_') ? 1 : 0;
+              return [...categories].sort((a, b) => groupOf(a.id) - groupOf(b.id));
+            })().map((cat, idx, sorted) => {
               const isSelected = selected.has(cat.id);
-              const header = idx === 0 && cat.id !== 'emotion_faces'
-                ? 'Szöveg kártyák'
-                : cat.id === 'emotion_faces'
-                ? 'Képes kártyák'
-                : categories.length > 3 && idx === categories.length - 2
-                ? 'Egyéb'
+              const g = (id: string) => (id === FAVORITES_CATEGORY_ID ? 2 : id.startsWith('emotion_') ? 1 : 0);
+              const header = idx === 0 || g(sorted[idx - 1].id) !== g(cat.id)
+                ? ['Szöveg kártyák', 'Képes kártyák', 'Egyéb'][g(cat.id)]
                 : null;
               return (
                 <div key={cat.id}>
