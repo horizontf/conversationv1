@@ -218,9 +218,7 @@ export default function GameScreen({
     playShuffleSpin(3);
     setTimeout(() => {
       setShuffleAnim(false);
-      setTableEmpty(false);
-      setDealAnim('right');
-      setTimeout(() => setDealAnim(null), 370);
+      setTableEmpty(true);
     }, 6000);
     setState((prev) => ({
       ...prev,
@@ -621,7 +619,7 @@ export default function GameScreen({
               {isEmotionsCard ? (
                 <div
                   className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-8 cursor-pointer overflow-hidden"
-                  style={{ border: `2px solid ${catColor}` }}
+                  style={{ border: `2px solid ${backColor}` }}
                 >
                   <p className="absolute top-4 right-4 text-xs font-medium tracking-wider text-right text-amber-400">
                     <span className="inline-flex items-center gap-0.5">
@@ -641,7 +639,7 @@ export default function GameScreen({
               ) : (
                 <div
                   className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-8 cursor-pointer overflow-hidden"
-                  style={{ border: `2px solid ${currentCategory ? currentCategory.color : '#f59e0b'}` }}
+                  style={{ border: `2px solid ${backColor}` }}
                 >
                   <p className="absolute top-5 left-12 right-12 text-xs font-medium uppercase tracking-wider text-center truncate" style={{ color: currentCategory?.color ?? '#f59e0b' }}>
                     {currentCategory?.name ?? ''}
