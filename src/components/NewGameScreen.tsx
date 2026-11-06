@@ -66,7 +66,7 @@ export default function NewGameScreen({
             })().map((cat, idx, sorted) => {
               const isSelected = selected.has(cat.id);
               const g = (id: string) => (id === FAVORITES_CATEGORY_ID ? 2 : id.startsWith('emotion_') ? 1 : 0);
-              const header = idx === 0 || g(sorted[idx - 1].id) !== g(cat.id)
+              const header = idx === 0 || g(sorted[idx - 1]!.id) !== g(cat.id)
                 ? ['Szöveg kártyák', 'Képes kártyák', 'Egyéb'][g(cat.id)]
                 : null;
               return (
