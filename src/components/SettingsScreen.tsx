@@ -5,6 +5,7 @@ import type { CardCategory, CardMenu } from '@/types';
 
 interface SettingsScreenProps {
   categories: CardCategory[];
+  favorites: CardCategory;
   menus: CardMenu[];
   onSaveCategories: (categories: CardCategory[]) => void;
   onSaveMenus: (menus: CardMenu[]) => void;
@@ -18,6 +19,7 @@ interface SettingsScreenProps {
 
 export default function SettingsScreen({
   categories,
+  favorites,
   menus,
   onSaveCategories,
   onSaveMenus,
@@ -28,6 +30,7 @@ export default function SettingsScreen({
   onSaveBackgroundPrice,
 }: SettingsScreenProps) {
   const [editorOpen, setEditorOpen] = useState(false);
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
 
   return (
     <div className="screen-enter app-screen relative flex flex-col safe-top safe-bottom">
@@ -92,6 +95,34 @@ export default function SettingsScreen({
               backgroundPrices={backgroundPrices}
               onSaveBackgroundPrice={onSaveBackgroundPrice}
             />
+          )}
+        </div>
+
+        <div className="space-y-3">
+          <button
+            onClick={() => setFavoritesOpen((open) => !open)}
+            aria-expanded={favoritesOpen}
+            className="w-full rounded-2xl bg-slate-900/50 border border-slate-800 p-5 text-left hover:border-amber-500/40 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center shrink-0">
+                <Star className="w-5 h-5 text-amber-400" />
+              </div>
+              <h3 className="flex-1 text-sm font-semibold text-slate-200">Kedvencek</h3>
+              <span className="text-xs text-slate-400">{favorites.questions.length}</span>
+              <span className={`text-slate-500 transition-transform ${favoritesOpen ? 'rotate-90' : ''}`}>›</span>
+            </div>
+          </button>
+          {favoritesOpen && (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+              {favorites.questions.length === 0 ? (
+                <p className="text-sm text-slate-400">Még nincsenek kedvenc kártyák.</p>
+              ) : (
+                <ol className="list-decimal pl-5 space-y-3 text-sm text-slate-300">
+                  {favorites.questions.map((question, index) => <li key={index} className="whitespace-pre-wrap break-words">{question}</li>)}
+                </ol>
+              )}
+            </div>
           )}
         </div>
 

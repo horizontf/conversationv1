@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Check, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, Layers } from 'lucide-react';
 import type { CardCategory, MixMode } from '../types';
 import { getCategoryPoints, FAVORITES_CATEGORY_ID } from '../gameUtils';
 
@@ -98,7 +98,8 @@ export default function NewGameScreen({
                   >
                     {isSelected && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
                   </div>
-                  <span className="flex-1 text-left text-sm font-medium text-slate-100">
+                  <Layers className="w-5 h-5 shrink-0" style={{ color: cat.color }} strokeWidth={1.5} />
+                  <span className="flex-1 min-w-0 text-left text-sm font-medium text-slate-100">
                     {cat.name} ({getCategoryPoints(cat)})
                   </span>
                   <span className="text-xs text-slate-500">{cat.questions.length}</span>

@@ -268,6 +268,7 @@ export default function App() {
       {screen === 'settings' && (
         <SettingsScreen
           categories={categories}
+          favorites={buildFavoritesCategory()}
           menus={menus}
           onSaveCategories={handleSaveCategories}
           onSaveMenus={handleSaveMenus}

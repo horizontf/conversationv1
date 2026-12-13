@@ -177,6 +177,17 @@ body {
   padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
 }
 
+/* One footprint for cards, the empty table, and the exhausted deck. */
+.game-card-slot {
+  width: min(100%, 460px);
+  aspect-ratio: 5 / 8;
+  flex-shrink: 0;
+}
+
+.game-card-slot.shuffle-wander-anim.absolute {
+  width: min(calc(100% - 3rem), 460px);
+}
+
 /* Card flip 3D */
 .card-perspective {
   perspective: 1500px;

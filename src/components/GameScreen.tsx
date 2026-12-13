@@ -176,7 +176,15 @@ export default function GameScreen({
 
   const goPrevAnimated = useCallback(() => {
     if (drawLocked || sweepAnim) return;
-    if (state.currentCardIndex <= 0) return;
+    if (tableEmpty) return;
+    if (state.currentCardIndex === 0) {
+      runSweep('downRight', () => {
+        setTableEmpty(true);
+        setState((prev) => ({ ...prev, isFlipped: false }));
+        setTimerRunning(false);
+      }, null);
+      return;
+    }
     const targetIdx = state.cardOrder[state.currentCardIndex - 1] as number;
     if (!state.flippedGlobalIndexes.includes(targetIdx)) return;
     if (drawDelay > 0 && !(state.waitedGlobalIndexes ?? []).includes(targetIdx)) return;
@@ -189,7 +197,7 @@ export default function GameScreen({
       }));
       setTimerRunning(false);
     }, 'left');
-  }, [drawLocked, sweepAnim, runSweep, state, drawDelay]);
+  }, [drawLocked, sweepAnim, runSweep, state, drawDelay, tableEmpty]);
 
   const doShuffle = useCallback(() => {
     if (!canShuffleRef.current) return;
@@ -401,7 +409,7 @@ export default function GameScreen({
   const discardCount = state.cardOrder.slice(0, state.currentCardIndex)
     .filter((index) => state.setAside.includes(index)).length;
   const doneCount = Math.max(0, state.currentCardIndex - discardCount);
-  const deckCount = Math.max(0, totalCards - state.currentCardIndex - 1);
+  const deckCount = Math.max(0, totalCards - state.currentCardIndex - (tableEmpty ? 0 : 1));
 
   const currentCardGlobalIndex = deckEmpty ? -1 : (state.cardOrder[state.currentCardIndex] as number);
   const isFavorite = !deckEmpty && state.favorites.includes(currentCardGlobalIndex);
@@ -476,7 +484,7 @@ export default function GameScreen({
 
       {/* Controls */}
       <div className="py-3 border-b border-slate-800/50">
-        <div className="flex items-center justify-between px-[25px]">
+        <div className="flex items-center justify-between gap-2 px-4">
           <ControlButton
             icon={shuffleMode === 'button' ? <TapIcon className="w-7 h-7" /> : <ShakeIcon className="w-7 h-7" />}
             label="Keverés"
@@ -488,7 +496,7 @@ export default function GameScreen({
           <button
             onClick={toggleFavorite}
             disabled={!state.isFlipped || deckEmpty}
-            className={`flex flex-row items-center gap-4 transition-all active:scale-90 ${!state.isFlipped || deckEmpty ? 'opacity-30 cursor-not-allowed' : ''}`}
+            className={`flex flex-row items-center gap-2 transition-all active:scale-90 ${!state.isFlipped || deckEmpty ? 'opacity-30 cursor-not-allowed' : ''}`}
             aria-label="Kedvencekhez adás"
           >
             <span className="relative w-[3.25rem] h-[3.25rem] flex items-center justify-center rounded-2xl border bg-slate-800/80 border-slate-700/50">
@@ -517,8 +525,8 @@ export default function GameScreen({
         {shuffleAnim && shuffleGhosts.map((g, i) => (
           <div
             key={i}
-            className="shuffle-wander-anim absolute left-0 right-0 mx-auto top-2.5 rounded-3xl overflow-hidden pointer-events-none"
-            style={{ aspectRatio: '5/8', width: 'min(100%, 460px, max(200px, calc((100dvh - 300px) * 0.625)))', ...backStyle, border: `2px solid ${g.color}`, animationDelay: `${(i + 1) * 0.2}s`, opacity: 0, ...g.vars }}
+            className="game-card-slot shuffle-wander-anim absolute left-0 right-0 mx-auto top-2.5 rounded-3xl overflow-hidden pointer-events-none"
+            style={{ ...backStyle, border: `2px solid ${g.color}`, animationDelay: `${(i + 1) * 0.2}s`, opacity: 0, ...g.vars }}
           >
             <svg className="absolute inset-0 w-full h-full opacity-[0.18]" viewBox="0 0 200 280" fill="none">
               {[90, 70, 50, 30, 10].map((r) => <circle key={r} cx="100" cy="140" r={r} stroke={g.color} strokeWidth="2" />)}
@@ -527,22 +535,23 @@ export default function GameScreen({
         ))}
         {tableEmpty && !deckEmpty && !shuffleAnim ? (
           <div
-            className="flex flex-col items-center justify-center text-center text-slate-500 text-xs font-[350] select-none"
-            style={{ aspectRatio: '5/8', width: 'min(100%, 460px, max(200px, calc((100dvh - 300px) * 0.625)))' }}
+            className="game-card-slot flex flex-col items-center justify-center text-center text-slate-500 text-xs font-[350] select-none"
           >
             <span>Koppints a</span>
             <span>paklira</span>
           </div>
         ) : deckEmpty ? (
-          <div className={`flex flex-col items-center justify-center ${zeroShake ? 'zero-shake-anim' : ''}`}>
-            <span className="text-[13rem] font-[350] line-through text-slate-700 leading-none select-none">0</span>
+          <div data-testid="empty-deck" className={`game-card-slot flex flex-col items-center justify-center ${zeroShake ? 'zero-shake-anim' : ''}`}>
+            <span className="relative text-[13rem] font-[350] text-slate-700 leading-none select-none">0
+              <span aria-hidden="true" className="absolute left-1/2 top-1/2 h-[2px] w-[90%] -translate-x-1/2 -translate-y-1/2 -rotate-[55deg] bg-current" />
+            </span>
           </div>
         ) : (
-          <div ref={cardWrapRef} className={`card-perspective ${
+          <div data-testid="game-card" ref={cardWrapRef} className={`game-card-slot card-perspective ${
                 shuffleAnim ? 'shuffle-wander-anim'
                 : sweepAnim === 'left' ? 'sweep-left-anim' : sweepAnim === 'up' ? 'sweep-up-anim'
                 : sweepAnim === 'downLeft' ? 'sweep-down-left-anim' : sweepAnim === 'downRight' ? 'sweep-down-right-anim' : ''
-              } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`} style={{ aspectRatio: '5/8', width: 'min(100%, 460px, max(200px, calc((100dvh - 300px) * 0.625)))', ...shuffleVars }}>
+              } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`} style={{ ...shuffleVars }}>
             <div
               className={`card-inner relative w-full h-full ${state.isFlipped ? 'flipped' : ''} ${shuffleAnim || dealAnim ? 'shuffling' : ''} ${shakeAnim ? 'shake-anim' : ''}`}
               onClick={handleCardTap}
@@ -670,9 +679,8 @@ export default function GameScreen({
         )}
 
         {/* Progress dots */}
-        {!deckEmpty && (
-          <div className="flex items-center gap-1.5 mt-4">
-            {Array.from({ length: 10 }).map((_, i) => {
+        <div className="flex items-center gap-1.5 mt-4 h-2" aria-hidden={deckEmpty}>
+            {!deckEmpty && Array.from({ length: 10 }).map((_, i) => {
               const filled = Math.round(((state.currentCardIndex + 1) / totalCards) * 10);
               const isActive = i === filled - 1;
               return (
@@ -683,7 +691,6 @@ export default function GameScreen({
               );
             })}
           </div>
-        )}
       </div>
 
       {/* Bottom area: deck icons in the middle third */}
@@ -731,7 +738,7 @@ interface ControlButtonProps {
 
 function ControlButton({ icon, label, onClick, onHoldStart, onHoldEnd, active, disabled, activeClassName }: ControlButtonProps) {
   return (
-    <div className="flex flex-row items-center gap-4">
+    <div className="flex flex-row items-center gap-2">
       <span className="text-[10px] text-slate-500 font-medium">{label}</span>
       <button
         onClick={onClick}

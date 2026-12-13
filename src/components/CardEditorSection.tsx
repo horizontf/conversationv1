@@ -56,7 +56,7 @@ function CategoryCard(props: CategoryCardProps) {
   return (
     <div className="rounded-2xl border border-slate-800 overflow-hidden bg-slate-900/50">
       <div className="flex items-center gap-3 px-4 py-3 cursor-pointer" onClick={props.onToggleExpand}>
-        <div className="w-5 h-5 rounded-md flex-shrink-0" style={{ backgroundColor: cat.color }} />
+        <Layers className="w-5 h-5 shrink-0" style={{ color: cat.color }} strokeWidth={1.5} />
         {isEditing ? (
           <div className="flex-1 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
             <input value={props.editCatName} onChange={(e) => props.onEditNameChange(e.target.value)} className="flex-1 min-w-0 bg-slate-800 text-sm text-slate-100 px-3 py-1.5 rounded-lg outline-none border border-slate-700" />
