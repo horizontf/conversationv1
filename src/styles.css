@@ -178,14 +178,18 @@ body {
 }
 
 /* One footprint for cards, the empty table, and the exhausted deck. */
+.game-card-area {
+  container-type: inline-size;
+}
+
 .game-card-slot {
-  width: min(100%, 460px);
-  aspect-ratio: 5 / 8;
+  width: min(100%, 472px);
+  height: calc(min(calc(100cqw - 32px), 400px) * 1.6 + 36px);
   flex-shrink: 0;
 }
 
 .game-card-slot.shuffle-wander-anim.absolute {
-  width: min(calc(100% - 3rem), 460px);
+  width: min(calc(100% - 1rem), 472px);
 }
 
 /* Card flip 3D */

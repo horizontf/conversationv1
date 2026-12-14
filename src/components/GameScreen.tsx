@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import ShellFanIcon from './ShellFanIcon';
 import type { CardCategory, GameState } from '../types';
-import { shuffleArray, getCategoryById, darkenColor, getQuestionPoints } from '../gameUtils';
+import { shuffleArray, getCategoryById, darkenColor, getQuestionPoints, getFavoriteCount } from '../gameUtils';
 import { loadFavoriteEntries } from '../storage';
 import { BACKGROUNDS } from '../backgrounds';
 import { playCardFlip, playShuffleSpin } from '../sounds';
@@ -66,7 +66,8 @@ export default function GameScreen({
   const [shakeHint, setShakeHint] = useState(false);
   const [zeroShake, setZeroShake] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number; time: number; guarded: boolean } | null>(null);
-  const savedFavoriteCount = useState(() => loadFavoriteEntries().length)[0];
+  const [savedFavorites] = useState(() => loadFavoriteEntries());
+  const favoriteCount = getFavoriteCount(savedFavorites, state);
   const questionBoxRef = useRef<HTMLDivElement | null>(null);
   const cardWrapRef = useRef<HTMLDivElement | null>(null);
 
@@ -255,7 +256,7 @@ export default function GameScreen({
     holdTimerRef.current = setTimeout(() => {
       holdProgressRef.current = true;
       setShuffleMode((m) => (m === 'button' ? 'shake' : 'button'));
-    }, 2000);
+    }, 5000);
   }, [canShuffle]);
 
   const handleShufflePressEnd = useCallback(() => {
@@ -461,15 +462,26 @@ export default function GameScreen({
   return (
     <div className="screen-enter app-screen relative flex flex-col safe-top safe-bottom">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800/50">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 px-2 py-3 border-b border-slate-800/50">
+        <div className="flex items-start gap-2">
         <button
           onClick={onBack}
+          aria-label="Vissza"
           className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 active:scale-90 transition-transform"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <div className="flex flex-col items-center">
-          <div className="flex items-center gap-2">
+          <ControlButton
+            icon={shuffleMode === 'button' ? <TapIcon className="w-7 h-7" /> : <ShakeIcon className="w-7 h-7" />}
+            label="Keverés váltás 5s"
+            onClick={handleShufflePressEnd}
+            onHoldStart={handleShufflePressStart}
+            onHoldEnd={handleShufflePressEnd}
+            disabled={!canShuffle}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col items-center pt-2">
+          <div className="flex flex-col items-center gap-1">
             <span className="text-sm font-semibold text-slate-200">
               {deckEmpty ? totalCards : cardNumber} / {totalCards}
             </span>
@@ -485,29 +497,11 @@ export default function GameScreen({
             </span>
           </div>
         </div>
-        <button
-          onClick={onHome}
-          className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 active:scale-90 transition-transform"
-        >
-          <Home className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* Controls */}
-      <div className="py-3 border-b border-slate-800/50">
-        <div className="flex items-center justify-between gap-2 px-4">
-          <ControlButton
-            icon={shuffleMode === 'button' ? <TapIcon className="w-7 h-7" /> : <ShakeIcon className="w-7 h-7" />}
-            label="Keverés"
-            onClick={handleShufflePressEnd}
-            onHoldStart={handleShufflePressStart}
-            onHoldEnd={handleShufflePressEnd}
-            disabled={!canShuffle}
-          />
+        <div className="flex items-start gap-2">
           <button
             onClick={toggleFavorite}
             disabled={!state.isFlipped || deckEmpty}
-            className={`flex flex-row items-center gap-2 transition-all active:scale-90 ${!state.isFlipped || deckEmpty ? 'opacity-30 cursor-not-allowed' : ''}`}
+            className={`flex flex-col items-center gap-1 transition-all active:scale-90 ${!state.isFlipped || deckEmpty ? 'opacity-30 cursor-not-allowed' : ''}`}
             aria-label="Kedvencekhez adás"
           >
             <span className="relative w-[3.25rem] h-[3.25rem] flex items-center justify-center rounded-2xl border bg-slate-800/80 border-slate-700/50">
@@ -520,19 +514,26 @@ export default function GameScreen({
                 />
               </svg>
               <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-[10px] font-bold text-rose-300">
-                {savedFavoriteCount}
+                {favoriteCount}
               </span>
             </span>
             <span className="text-[10px] text-slate-500 font-medium">Kedvenc</span>
           </button>
+          <button
+            onClick={onHome}
+            aria-label="Főoldal"
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 active:scale-90 transition-transform"
+          >
+            <Home className="w-5 h-5" />
+          </button>
         </div>
+      </div>
         {shakeHint && (
           <p className="text-center text-[10px] text-amber-400/80 mt-1">Rázd meg a telefont a keveréshez!</p>
         )}
-      </div>
 
       {/* Card area */}
-      <div ref={shuffleAreaRef} data-shuffle-phase={shuffle.phase} className="relative flex flex-col items-center px-6 pt-2.5 pb-2">
+      <div ref={shuffleAreaRef} data-shuffle-phase={shuffle.phase} className="game-card-area relative flex flex-col items-center px-2 pt-2.5 pb-2">
         {shuffleAnim && shuffleGhosts.map((g, i) => (
           <div
             key={i}
@@ -655,7 +656,7 @@ export default function GameScreen({
                       {currentPoints > 0 ? ` ${currentPoints}` : ''}
                     </span>
                   </p>
-                  <div className="absolute top-14 bottom-6 left-6 right-6 flex items-center justify-center">
+                  <div className="absolute top-7 bottom-3 left-3 right-3 flex items-center justify-center">
                     <div
                       ref={questionBoxRef}
                       className="w-full max-h-full overflow-y-auto no-scrollbar text-center leading-tight text-slate-100 font-bold whitespace-pre-wrap break-words"
@@ -677,7 +678,7 @@ export default function GameScreen({
                       <ShellFanIcon className="w-6 h-6" />{currentPoints > 0 ? ` ${currentPoints}` : ''}
                     </span>
                   </p>
-                  <div className="absolute top-14 bottom-6 left-6 right-6 flex items-center justify-center">
+                  <div className="absolute top-7 bottom-3 left-3 right-3 flex items-center justify-center">
                     <div
                       ref={questionBoxRef}
                       className="w-full max-h-full overflow-y-auto no-scrollbar text-center leading-relaxed text-slate-100 font-medium whitespace-pre-wrap break-words"
@@ -751,8 +752,7 @@ interface ControlButtonProps {
 
 function ControlButton({ icon, label, onClick, onHoldStart, onHoldEnd, active, disabled, activeClassName }: ControlButtonProps) {
   return (
-    <div className="flex flex-row items-center gap-2">
-      <span className="text-[10px] text-slate-500 font-medium">{label}</span>
+    <div className="flex flex-col items-center gap-1">
       <button
         aria-label={label}
         onClick={onClick}
@@ -770,6 +770,7 @@ function ControlButton({ icon, label, onClick, onHoldStart, onHoldEnd, active, d
       >
         {icon}
       </button>
+      <span className="max-w-16 text-center text-[10px] leading-tight text-slate-500 font-medium">{label}</span>
     </div>
   );
 }

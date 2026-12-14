@@ -209,7 +209,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-screen w-full min-w-0 bg-slate-950 text-slate-100 max-w-md mx-auto relative shadow-2xl">
+    <div className={`app-screen w-full min-w-0 bg-slate-950 text-slate-100 ${screen === 'game' ? 'max-w-[520px]' : 'max-w-md'} mx-auto relative shadow-2xl`}>
       {screen === 'home' && (
         <HomeScreen
           onNewGame={() => setScreen('newGame')}

@@ -1,9 +1,21 @@
-import type { CardCategory, GameType, PoolQuestion } from './types';
+import type { CardCategory, GameType, GameState, PoolQuestion } from './types';
 import { DEFAULT_CATEGORIES } from './defaultData';
 import { EMOTION_CATEGORIES } from './emotionData';
 import { loadCategories, loadFavoriteEntries, type FavoriteEntry } from './storage';
 
 export const FAVORITES_CATEGORY_ID = '__favorites__';
+
+/** Count distinct saved and newly selected cards without waiting for persistence. */
+export function getFavoriteCount(saved: FavoriteEntry[], state: GameState): number {
+  const keys = new Set(saved.map((entry) => `${entry.categoryId}#${entry.questionIndex}`));
+  for (const index of state.favorites) {
+    const question = state.questions[index];
+    if (question && question.categoryId !== FAVORITES_CATEGORY_ID) {
+      keys.add(`${question.categoryId}#${question.questionIndex}`);
+    }
+  }
+  return keys.size;
+}
 
 export function shuffleArray(array: number[]): number[] {
   const arr = [...array];
