@@ -12,6 +12,7 @@ import { shuffleArray, getCategoryById, darkenColor, getQuestionPoints } from '.
 import { loadFavoriteEntries } from '../storage';
 import { BACKGROUNDS } from '../backgrounds';
 import { playCardFlip, playShuffleSpin } from '../sounds';
+import { useShuffle } from '../hooks/use-shuffle';
 
 export const FAVORITES_CATEGORY_ID = '__favorites__';
 export const FAVORITES_CATEGORY_NAME = 'Kedvencek';
@@ -42,7 +43,14 @@ export default function GameScreen({
   totalPoints,
 }: GameScreenProps) {
   const [state, setState] = useState<GameState>(initialState);
-  const [shuffleAnim, setShuffleAnim] = useState(false);
+  const shuffleAreaRef = useRef<HTMLDivElement | null>(null);
+  const [tableEmpty, setTableEmpty] = useState(freshGame);
+  const shuffle = useShuffle(() => {
+    shuffleAreaRef.current?.querySelectorAll<HTMLElement>('.shuffle-wander-anim').forEach((el) => {
+      el.style.setProperty('--shuffle-return-transform', getComputedStyle(el).transform);
+    });
+  }, () => setTableEmpty(true));
+  const shuffleAnim = shuffle.phase !== 'idle';
   const [hasFlipped, setHasFlipped] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(drawDelay);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -147,7 +155,6 @@ export default function GameScreen({
   }, [totalCards]);
 
   // Fresh game starts with an empty table; first card is dealt from the deck.
-  const [tableEmpty, setTableEmpty] = useState(freshGame);
   const revealFirstCard = useCallback(() => {
     setTableEmpty(false);
     setDealAnim('right');
@@ -155,6 +162,7 @@ export default function GameScreen({
   }, []);
 
   const drawFromDeck = useCallback(() => {
+    if (shuffle.isActive()) return;
     if (sweepAnim) return;
     if (deckEmpty) {
       triggerZeroShake();
@@ -175,6 +183,7 @@ export default function GameScreen({
   }, [deckEmpty, drawLocked, sweepAnim, runSweep, advanceRecordingDiscard, triggerZeroShake, state, drawDelay, tableEmpty, revealFirstCard]);
 
   const goPrevAnimated = useCallback(() => {
+    if (shuffle.isActive()) return;
     if (drawLocked || sweepAnim) return;
     if (tableEmpty) return;
     if (state.currentCardIndex === 0) {
@@ -201,6 +210,10 @@ export default function GameScreen({
 
   const doShuffle = useCallback(() => {
     if (!canShuffleRef.current) return;
+    const extending = shuffle.isActive();
+    if (!shuffle.request()) return;
+    playShuffleSpin(3);
+    if (extending) return;
     const r = (n: number) => `${Math.round((Math.random() * 2 - 1) * n)}`;
     const vars: Record<string, string> = {};
     for (let i = 1; i <= 4; i++) {
@@ -222,12 +235,7 @@ export default function GameScreen({
       return { color: darkenColor(c, 0.5), vars: gv as CSSProperties };
     });
     setShuffleGhosts(ghosts);
-    setShuffleAnim(true);
-    playShuffleSpin(3);
-    setTimeout(() => {
-      setShuffleAnim(false);
-      setTableEmpty(true);
-    }, 6000);
+    setTableEmpty(true);
     setState((prev) => ({
       ...prev,
       cardOrder: shuffleArray(Array.from({ length: prev.questions.length }, (_, i) => i)),
@@ -235,7 +243,7 @@ export default function GameScreen({
       isFlipped: false,
     }));
     setTimerRunning(false);
-  }, []);
+  }, [shuffle.request]);
 
   const [shuffleMode, setShuffleMode] = useState<'button' | 'shake'>('shake');
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -254,7 +262,7 @@ export default function GameScreen({
     if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
     if (holdProgressRef.current) return;
     if (!canShuffle) return;
-    if (shuffleMode === 'button') {
+    if (shuffleMode === 'button' || shuffle.isActive()) {
       doShuffle();
     } else {
       setShakeHint(true);
@@ -303,6 +311,7 @@ export default function GameScreen({
   }, [totalCards, state.cardOrder, state.currentCardIndex, state.favorites]);
 
   const toggleFlip = useCallback(() => {
+    if (shuffle.isActive()) return;
     if (deckEmpty) return;
     playCardFlip();
     setState((prev) => {
@@ -338,6 +347,7 @@ export default function GameScreen({
 
   // Discard (Dobott): requires the card to be flipped first.
   const discardCurrent = useCallback(() => {
+    if (shuffle.isActive()) return;
     if (sweepAnim) return;
     if (deckEmpty) {
       triggerZeroShake();
@@ -373,6 +383,7 @@ export default function GameScreen({
   }, [sweepAnim, deckEmpty, state, drawDelay, drawLocked, runSweep, categories, triggerZeroShake, shakeCard]);
 
   const markDone = useCallback(() => {
+    if (shuffle.isActive()) return;
     if (sweepAnim) return;
     if (deckEmpty) {
       triggerZeroShake();
@@ -521,12 +532,12 @@ export default function GameScreen({
       </div>
 
       {/* Card area */}
-      <div className="relative flex flex-col items-center px-6 pt-2.5 pb-2">
+      <div ref={shuffleAreaRef} data-shuffle-phase={shuffle.phase} className="relative flex flex-col items-center px-6 pt-2.5 pb-2">
         {shuffleAnim && shuffleGhosts.map((g, i) => (
           <div
             key={i}
-            className="game-card-slot shuffle-wander-anim absolute left-0 right-0 mx-auto top-2.5 rounded-3xl overflow-hidden pointer-events-none"
-            style={{ ...backStyle, border: `2px solid ${g.color}`, animationDelay: `${(i + 1) * 0.2}s`, opacity: 0, ...g.vars }}
+            className={`game-card-slot shuffle-wander-anim shuffle-${shuffle.phase} absolute left-0 right-0 mx-auto top-2.5 rounded-3xl overflow-hidden pointer-events-none`}
+            style={{ ...backStyle, border: `2px solid ${g.color}`, animationDelay: shuffle.phase === 'lift' ? `${(i + 1) * 0.2}s` : '0s', opacity: 0, ...g.vars }}
           >
             <svg className="absolute inset-0 w-full h-full opacity-[0.18]" viewBox="0 0 200 280" fill="none">
               {[90, 70, 50, 30, 10].map((r) => <circle key={r} cx="100" cy="140" r={r} stroke={g.color} strokeWidth="2" />)}
@@ -548,7 +559,7 @@ export default function GameScreen({
           </div>
         ) : (
           <div data-testid="game-card" ref={cardWrapRef} className={`game-card-slot card-perspective ${
-                shuffleAnim ? 'shuffle-wander-anim'
+                shuffleAnim ? `shuffle-wander-anim shuffle-${shuffle.phase} pointer-events-none`
                 : sweepAnim === 'left' ? 'sweep-left-anim' : sweepAnim === 'up' ? 'sweep-up-anim'
                 : sweepAnim === 'downLeft' ? 'sweep-down-left-anim' : sweepAnim === 'downRight' ? 'sweep-down-right-anim' : ''
               } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`} style={{ ...shuffleVars }}>
@@ -556,6 +567,7 @@ export default function GameScreen({
               className={`card-inner relative w-full h-full ${state.isFlipped ? 'flipped' : ''} ${shuffleAnim || dealAnim ? 'shuffling' : ''} ${shakeAnim ? 'shake-anim' : ''}`}
               onClick={handleCardTap}
               onTouchStart={(e) => {
+                if (shuffle.isActive()) return;
                 const t = e.touches[0]!;
                 const rect = e.currentTarget.getBoundingClientRect();
                 const EDGE = 50;
@@ -566,6 +578,7 @@ export default function GameScreen({
                 touchStartRef.current = { x: t.clientX, y: t.clientY, time: Date.now(), guarded: scrollable && !inEdge };
               }}
               onTouchEnd={(e) => {
+                if (shuffle.isActive()) { touchStartRef.current = null; return; }
                 const start = touchStartRef.current;
                 if (!start || sweepAnim) return;
                 const t = e.changedTouches[0]!;
@@ -741,10 +754,10 @@ function ControlButton({ icon, label, onClick, onHoldStart, onHoldEnd, active, d
     <div className="flex flex-row items-center gap-2">
       <span className="text-[10px] text-slate-500 font-medium">{label}</span>
       <button
+        aria-label={label}
         onClick={onClick}
         onPointerDown={() => onHoldStart?.()}
-        onPointerUp={() => onHoldEnd?.()}
-        onPointerLeave={() => onHoldEnd?.()}
+        onPointerCancel={() => onHoldEnd?.()}
         disabled={disabled}
         className={`
           w-[3.25rem] h-[3.25rem] flex items-center justify-center rounded-2xl border transition-all active:scale-90

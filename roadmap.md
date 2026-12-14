@@ -14,7 +14,7 @@
 – 3. Első kártya visszatehető a pakliba, utána „Koppints a paklira”. *(kész)*
 – 4. Egységes kártyaikon a Műhely és a Játék paklikategóriáinál. *(kész)*
 – 5. Mobil böngészős képernyőillesztés. *(kész)*
-6. Keverés közbeni hosszabbítás maximum 4-szeresére, zárolt leérkezés; ne nyíljon fel lap magától.
+– 6. Keverés közbeni hosszabbítás maximum 4-szeresére, zárolt leérkezés; ne nyíljon fel lap magától. *(kész)*
 7. Felső sáv: vissza mellett Keverés, házikó bal oldalán Kedvencek, feliratok alul, „Keverés váltás 5s”.
 8. Kártya 1,5 ikonnyival magasabb, 3 kagylóval szélesebb, fele belső margó.
 9. Telefonos app ikonja egyezzen a kezdőoldal felső ikonjával.
@@ -22,3 +22,4 @@
 11. Kedvencek számlálója gombnyomásra azonnal frissüljön.
 12. Csak felfelé húzás dobjon; jobbra húzás a Kész gomb működését kövesse.
 13. Remegés alatt is azonnal fordítható lap.
+14. Lapeldobáskor és lapozáskor is rezegjen és adjon lapozó hangot; a Gépházban legyen menüpont, ahol a rezgések és a lapozó hangok ki- és bekapcsolhatók.
