@@ -25,7 +25,7 @@ function shake() {
   fireEvent(window, event);
 }
 function press() {
-  const button = screen.getByRole('button', { name: 'Keverés', exact: true });
+  const button = screen.getByRole('button', { name: 'Keverés' });
   fireEvent.pointerDown(button);
   fireEvent.pointerUp(button);
   fireEvent.click(button);
