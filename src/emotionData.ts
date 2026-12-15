@@ -1,4 +1,5 @@
 import type { CardCategory } from './types';
+import { MOVEMENT_CATEGORY } from './movementData';
 
 export const EMOTIONS_MENU_ID = 'erzelemek_menu';
 
@@ -99,6 +100,7 @@ export const EMOTION_BEHAVIOURS_CATEGORY: CardCategory = {
 export const EMOTION_CATEGORIES: CardCategory[] = [
   EMOTION_FACES_CATEGORY,
   EMOTION_BEHAVIOURS_CATEGORY,
+  MOVEMENT_CATEGORY,
 ];
 
 export function getEmotionsMenu(): {

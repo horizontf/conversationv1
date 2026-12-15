@@ -1,5 +1,6 @@
 import type { CardCategory, CardMenu, GameState } from './types';
 import { DEFAULT_CATEGORIES } from './defaultData';
+import { MOVEMENT_CATEGORY } from './movementData';
 
 const CATEGORIES_KEY = 'beszelgetokartyak.categories';
 const MENUS_KEY = 'beszelgetokartyak.menus';
@@ -15,7 +16,11 @@ export function loadCategories(): CardCategory[] {
     const raw = localStorage.getItem(CATEGORIES_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as CardCategory[];
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.some((category) => category.id === MOVEMENT_CATEGORY.id)
+          ? parsed
+          : [...parsed, MOVEMENT_CATEGORY];
+      }
     }
   } catch {
     // ignore

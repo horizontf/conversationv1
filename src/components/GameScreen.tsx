@@ -513,7 +513,7 @@ export default function GameScreen({
                   strokeWidth="1.8"
                 />
               </svg>
-              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-[10px] font-bold text-rose-300">
+              <span data-testid="favorite-count" className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-[10px] font-bold text-rose-300">
                 {favoriteCount}
               </span>
             </span>
@@ -647,7 +647,7 @@ export default function GameScreen({
               {/* Card front (shown when flipped) */}
               {isEmotionsCard ? (
                 <div
-                  className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-8 cursor-pointer overflow-hidden"
+                  className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-4 cursor-pointer overflow-hidden"
                   style={{ border: `2px solid ${backColor}` }}
                 >
                   <p className="absolute top-4 right-4 text-xs font-medium tracking-wider text-right text-amber-400">
@@ -667,7 +667,7 @@ export default function GameScreen({
                 </div>
               ) : (
                 <div
-                  className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-8 cursor-pointer overflow-hidden"
+                  className="card-face card-back-face rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-4 cursor-pointer overflow-hidden"
                   style={{ border: `2px solid ${backColor}` }}
                 >
                   <p className="absolute top-5 left-12 right-12 text-xs font-medium uppercase tracking-wider text-center truncate" style={{ color: currentCategory?.color ?? '#f59e0b' }}>

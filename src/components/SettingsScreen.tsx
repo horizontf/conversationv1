@@ -143,7 +143,7 @@ export default function SettingsScreen({
             <div className="space-y-2 text-xs text-slate-400 leading-relaxed">
               <p><span className="text-amber-400 font-medium">Ujj ikon:</span> gombnyomásra keveredik a pakli.</p>
               <p><span className="text-amber-400 font-medium">Kéz ikon:</span> a telefon rázásával keveredik a pakli.</p>
-              <p>A kettő között a keverés gomb 3 másodpercig történő nyomva tartásával válthatsz.</p>
+              <p>A kettő között a keverés gomb 5 másodpercig történő nyomva tartásával válthatsz.</p>
             </div>
           </div>
         </div>
