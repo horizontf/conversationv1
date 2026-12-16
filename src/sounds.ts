@@ -1,3 +1,5 @@
+import { loadFeedbackSettings } from './storage';
+
 let ctx: AudioContext | null = null;
 
 function getAudioContext(): AudioContext | null {
@@ -16,6 +18,11 @@ function getAudioContext(): AudioContext | null {
 
 /** Book-page-turn: soft paper flick — filtered noise with a two-phase swell. */
 export function playCardFlip() {
+  const settings = loadFeedbackSettings();
+  if (settings.vibrations && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    try { navigator.vibrate(35); } catch { /* The device may not support vibration. */ }
+  }
+  if (!settings.pageSounds) return;
   const c = getAudioContext();
   if (!c) return;
   const t = c.currentTime;

@@ -10,6 +10,26 @@ const DRAW_DELAY_KEY = 'beszelgetokartyak.drawDelay';
 const POINTS_KEY = 'beszelgetokartyak.points';
 const OWNED_BACKGROUNDS_KEY = 'beszelgetokartyak.ownedBackgrounds';
 const ACTIVE_BACKGROUND_KEY = 'beszelgetokartyak.activeBackground';
+const FEEDBACK_KEY = 'beszelgetokartyak.feedback';
+
+export interface FeedbackSettings {
+  vibrations: boolean;
+  pageSounds: boolean;
+}
+
+export function loadFeedbackSettings(): FeedbackSettings {
+  try {
+    const raw = localStorage.getItem(FEEDBACK_KEY);
+    const saved = raw ? JSON.parse(raw) : null;
+    return { vibrations: saved?.vibrations !== false, pageSounds: saved?.pageSounds !== false };
+  } catch {
+    return { vibrations: true, pageSounds: true };
+  }
+}
+
+export function saveFeedbackSettings(settings: FeedbackSettings): void {
+  localStorage.setItem(FEEDBACK_KEY, JSON.stringify(settings));
+}
 
 export function loadCategories(): CardCategory[] {
   try {

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Info, Pencil, Shuffle, Star } from 'lucide-react';
 import CardEditorSection from '@/components/CardEditorSection';
 import type { CardCategory, CardMenu } from '@/types';
+import { loadFeedbackSettings, saveFeedbackSettings } from '@/storage';
 
 interface SettingsScreenProps {
   categories: CardCategory[];
@@ -31,6 +32,9 @@ export default function SettingsScreen({
 }: SettingsScreenProps) {
   const [editorOpen, setEditorOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [feedback, setFeedback] = useState({ vibrations: true, pageSounds: true });
+  useEffect(() => { setFeedback(loadFeedbackSettings()); }, []);
 
   return (
     <div className="screen-enter app-screen relative flex flex-col safe-top safe-bottom">
@@ -122,6 +126,34 @@ export default function SettingsScreen({
                   {favorites.questions.map((question, index) => <li key={index} className="whitespace-pre-wrap break-words">{question}</li>)}
                 </ol>
               )}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-3">
+          <button
+            onClick={() => setFeedbackOpen((open) => !open)}
+            aria-expanded={feedbackOpen}
+            className="w-full rounded-2xl bg-slate-900/50 border border-slate-800 p-5 text-left text-sm font-semibold text-slate-200"
+          >Rezgés és lapozó hang</button>
+          {feedbackOpen && (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-4">
+              <label className="flex items-center justify-between gap-3 text-sm text-slate-300">
+                Rezgések
+                <input type="checkbox" checked={feedback.vibrations} onChange={(event) => {
+                  const next = { ...feedback, vibrations: event.target.checked };
+                  setFeedback(next);
+                  saveFeedbackSettings(next);
+                }} />
+              </label>
+              <label className="flex items-center justify-between gap-3 text-sm text-slate-300">
+                Lapozó hangok
+                <input type="checkbox" checked={feedback.pageSounds} onChange={(event) => {
+                  const next = { ...feedback, pageSounds: event.target.checked };
+                  setFeedback(next);
+                  saveFeedbackSettings(next);
+                }} />
+              </label>
             </div>
           )}
         </div>

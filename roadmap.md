@@ -20,6 +20,6 @@
 – 9. Telefonos app ikonja egyezzen a kezdőoldal felső ikonjával. *(kész)*
 – 10. 50 új kép „Mozgás” címmel a Képes kártyák között. *(kész)*
 – 11. Kedvencek számlálója gombnyomásra azonnal frissüljön. *(kész)*
-12. Csak felfelé húzás dobjon; jobbra húzás a Kész gomb működését kövesse.
-13. Remegés alatt is azonnal fordítható lap.
-14. Lapeldobáskor és lapozáskor is rezegjen és adjon lapozó hangot; a Gépházban legyen menüpont, ahol a rezgések és a lapozó hangok ki- és bekapcsolhatók.
+– 12. Csak felfelé húzás dobjon; jobbra húzás a Kész gomb működését kövesse. *(kész)*
+– 13. Remegés alatt is azonnal fordítható lap. *(kész)*
+– 14. Lapeldobáskor és lapozáskor is rezegjen és adjon lapozó hangot; a Gépházban legyen menüpont, ahol a rezgések és a lapozó hangok ki- és bekapcsolhatók. *(kész)*

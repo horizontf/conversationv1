@@ -66,6 +66,7 @@ export default function GameScreen({
   const [shakeHint, setShakeHint] = useState(false);
   const [zeroShake, setZeroShake] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number; time: number; guarded: boolean } | null>(null);
+  const suppressTouchClickRef = useRef(false);
   const [savedFavorites] = useState(() => loadFavoriteEntries());
   const favoriteCount = getFavoriteCount(savedFavorites, state);
   const questionBoxRef = useRef<HTMLDivElement | null>(null);
@@ -157,6 +158,7 @@ export default function GameScreen({
 
   // Fresh game starts with an empty table; first card is dealt from the deck.
   const revealFirstCard = useCallback(() => {
+    playCardFlip();
     setTableEmpty(false);
     setDealAnim('right');
     setTimeout(() => setDealAnim(null), 320);
@@ -314,6 +316,7 @@ export default function GameScreen({
   const toggleFlip = useCallback(() => {
     if (shuffle.isActive()) return;
     if (deckEmpty) return;
+    setShakeAnim(false);
     playCardFlip();
     setState((prev) => {
       const cardGlobalIndex = prev.cardOrder[prev.currentCardIndex] as number;
@@ -402,13 +405,9 @@ export default function GameScreen({
     runSweep('left', advanceRecordingDiscard, 'left');
   }, [sweepAnim, deckEmpty, state, drawDelay, drawLocked, runSweep, advanceRecordingDiscard, triggerZeroShake, shakeCard]);
 
-  const handleLeftSweep = useCallback(() => {
-    drawFromDeck();
-  }, [drawFromDeck]);
-
   const handleRightSweep = useCallback(() => {
-    markDone();
-  }, [markDone]);
+    goPrevAnimated();
+  }, [goPrevAnimated]);
 
   const handleUpSweep = useCallback(() => {
     discardCurrent();
@@ -456,6 +455,10 @@ export default function GameScreen({
     : { backgroundColor: '#94a3b8', border: `2px solid ${backColor}` };
 
   const handleCardTap = useCallback(() => {
+    if (suppressTouchClickRef.current) {
+      suppressTouchClickRef.current = false;
+      return;
+    }
     toggleFlip();
   }, [toggleFlip]);
 
@@ -569,6 +572,7 @@ export default function GameScreen({
               onClick={handleCardTap}
               onTouchStart={(e) => {
                 if (shuffle.isActive()) return;
+                suppressTouchClickRef.current = false;
                 const t = e.touches[0]!;
                 const rect = e.currentTarget.getBoundingClientRect();
                 const EDGE = 50;
@@ -586,18 +590,19 @@ export default function GameScreen({
                 const dx = t.clientX - start.x;
                 const dy = t.clientY - start.y;
                 touchStartRef.current = null;
+                if (Math.hypot(dx, dy) > 10) suppressTouchClickRef.current = true;
                 if (start.guarded) {
                   const dt = Math.max(1, Date.now() - start.time);
                   const speed = Math.hypot(dx, dy) / dt;
                   if (speed < 0.8) return;
                 }
                 if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
-                  if (dx < 0) handleLeftSweep();
-                  else handleRightSweep();
+                  if (dx > 0) handleRightSweep();
                 } else if (dy < -60 && Math.abs(dy) > Math.abs(dx)) {
                   handleUpSweep();
                 }
               }}
+              onTouchCancel={() => { touchStartRef.current = null; suppressTouchClickRef.current = true; }}
             >
               {/* Card back (shown when not flipped) */}
               {isEmotionsCard ? (
