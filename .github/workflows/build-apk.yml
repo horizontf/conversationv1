@@ -48,9 +48,6 @@ jobs:
               await sharp('public/favicon.svg').resize(size, size).png().toFile(`${dir}/${name}.png`);
             }
           }
-          for (const name of ['ic_launcher', 'ic_launcher_round']) {
-            await rm(`${res}/mipmap-anydpi-v26/${name}.xml`, { force: true });
-          }
           NODE
 
       - name: Fix Kotlin duplicates
