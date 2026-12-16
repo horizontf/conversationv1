@@ -34,19 +34,28 @@ jobs:
           echo '{"appId":"com.beszelgetokartyak.app2","appName":"Beszelgetokartyak","webDir":"dist","server":{"url":"https://conversationv1.lovable.app","cleartext":false,"allowNavigation":["*"]}}' > capacitor.config.json
           npx cap add android
 
-      - name: Use the home screen app icon
+      - name: Set App Icons
         run: |
           npm install --no-save sharp
           node --input-type=module <<'NODE'
           import sharp from 'sharp';
-          import { mkdir, rm } from 'node:fs/promises';
+          import { mkdir } from 'node:fs/promises';
           const res = 'android/app/src/main/res';
-          for (const [density, size] of Object.entries({ mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 })) {
+          const densities = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+          const fgDensities = { mdpi: 108, hdpi: 162, xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 };
+
+          for (const [density, size] of Object.entries(densities)) {
             const dir = `${res}/mipmap-${density}`;
             await mkdir(dir, { recursive: true });
             for (const name of ['ic_launcher', 'ic_launcher_round']) {
               await sharp('public/favicon.svg').resize(size, size).png().toFile(`${dir}/${name}.png`);
             }
+          }
+
+          for (const [density, size] of Object.entries(fgDensities)) {
+            const dir = `${res}/mipmap-${density}`;
+            await mkdir(dir, { recursive: true });
+            await sharp('public/favicon.svg').resize(size, size).png().toFile(`${dir}/ic_launcher_foreground.png`);
           }
           NODE
 
