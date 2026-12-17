@@ -237,7 +237,7 @@ export default function GameScreen({
           categoryId: id,
           color: darkenColor(category?.color ?? '#f59e0b', 0.5),
           imageUrl: question?.imageUrl,
-          vars: { '--shuffle-x': (index % 2 ? -1 : 1) * (50 + Math.random() * 40), zIndex: index + 1 } as CSSProperties,
+          vars: { '--shuffle-x': (index % 2 ? -1 : 1) * (70 + Math.random() * 55), zIndex: index + 1 } as CSSProperties,
         };
       });
       setShuffleBacks(shuffleBacksRef.current);
