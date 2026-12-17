@@ -262,7 +262,7 @@ export default function GameScreen({
     holdTimerRef.current = setTimeout(() => {
       holdProgressRef.current = true;
       setShuffleMode((m) => (m === 'button' ? 'shake' : 'button'));
-    }, 5000);
+    }, 3000);
   }, [canShuffle]);
 
   const handleShufflePressEnd = useCallback(() => {
@@ -480,7 +480,7 @@ export default function GameScreen({
         </button>
           <ControlButton
             icon={shuffleMode === 'button' ? <TapIcon className="w-7 h-7" /> : <ShakeIcon className="w-7 h-7" />}
-            label="Keverés váltás 5s"
+            label="Keverés váltás 3s"
             onClick={handleShufflePressEnd}
             onHoldStart={handleShufflePressStart}
             onHoldEnd={handleShufflePressEnd}
