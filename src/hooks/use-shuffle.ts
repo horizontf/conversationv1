@@ -14,7 +14,7 @@ export function useShuffleLayers(area: RefObject<HTMLDivElement | null>, phase: 
     let stopped = false;
     cards.forEach((card, index) => {
       if (!card.animate) return;
-      const distance = Math.abs(Number(card.style.getPropertyValue('--shuffle-x'))) || 40;
+      const distance = Math.abs(Number(card.style.getPropertyValue('--shuffle-x'))) || 80;
       const angle = (index * 2 * Math.PI) / cards.length;
       const endpointX = Math.cos(angle) * distance;
       const endpointY = Math.sin(angle) * distance * 0.7;
