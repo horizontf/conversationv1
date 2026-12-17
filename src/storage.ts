@@ -148,6 +148,25 @@ export function saveOwnedBackgrounds(ids: string[]): void {
   localStorage.setItem(OWNED_BACKGROUNDS_KEY, JSON.stringify(ids));
 }
 
+const REVEALED_BACKGROUNDS_KEY = 'beszelgetokartyak.revealedBackgrounds';
+
+export function loadRevealedBackgrounds(): string[] {
+  try {
+    const raw = localStorage.getItem(REVEALED_BACKGROUNDS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.filter((x): x is string => typeof x === 'string');
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+export function saveRevealedBackgrounds(ids: string[]): void {
+  localStorage.setItem(REVEALED_BACKGROUNDS_KEY, JSON.stringify(ids));
+}
+
 export function loadActiveBackground(): string | null {
   try {
     const raw = localStorage.getItem(ACTIVE_BACKGROUND_KEY);

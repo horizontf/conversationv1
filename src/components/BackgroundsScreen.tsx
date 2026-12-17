@@ -1,8 +1,90 @@
-import { useState } from 'react';
-import { ArrowLeft, Check, Image, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Check, Eye, Image, Lock, Sparkles } from 'lucide-react';
 import ShellFanIcon from './ShellFanIcon';
 import { BACKGROUNDS } from '@/backgrounds';
+import { loadRevealedBackgrounds, saveRevealedBackgrounds } from '@/storage';
 import type { BackgroundItem } from '@/types';
+
+const PIXEL_W = 12;
+const PIXEL_H = 16;
+
+function drawGradient(ctx: CanvasRenderingContext2D, css: string) {
+  const angleMatch = css.match(/(-?\d+(?:\.\d+)?)deg/);
+  const stops = Array.from(css.matchAll(/(#[0-9a-fA-F]{3,8})(?:\s+(\d+(?:\.\d+)?)%)?/g));
+  if (stops.length < 2) return;
+  const positions: (number | null)[] = stops.map((s) => (s[2] !== undefined ? Number(s[2]) : null));
+  positions[0] = positions[0] ?? 0;
+  positions[positions.length - 1] = positions[positions.length - 1] ?? 100;
+  for (let i = 1; i < positions.length - 1; i++) {
+    if (positions[i] !== null) continue;
+    let next = i + 1;
+    while (positions[next] === null) next++;
+    const prevPos = positions[i - 1] as number;
+    const nextPos = positions[next] as number;
+    positions[i] = prevPos + ((nextPos - prevPos) / (next - (i - 1))) * 1;
+  }
+  const angle = ((angleMatch ? Number(angleMatch[1]) : 180) * Math.PI) / 180;
+  const dx = Math.sin(angle);
+  const dy = -Math.cos(angle);
+  const length = Math.abs(PIXEL_W * dx) + Math.abs(PIXEL_H * dy);
+  const cx = PIXEL_W / 2;
+  const cy = PIXEL_H / 2;
+  const gradient = ctx.createLinearGradient(cx - (dx * length) / 2, cy - (dy * length) / 2, cx + (dx * length) / 2, cy + (dy * length) / 2);
+  stops.forEach((s, i) => {
+    const color = s[1];
+    if (color) gradient.addColorStop(Math.min(1, Math.max(0, (positions[i] as number) / 100)), color);
+  });
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, PIXEL_W, PIXEL_H);
+}
+
+function PixelatedPreview({ item }: { item: BackgroundItem }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    ctx.clearRect(0, 0, PIXEL_W, PIXEL_H);
+    if (item.kind !== 'photo') {
+      drawGradient(ctx, item.css);
+      return;
+    }
+    const src = item.css.match(/url\(["']?([^"')]+)["']?\)/)?.[1];
+    if (!src) return;
+    let cancelled = false;
+    const img = new window.Image();
+    img.onload = () => {
+      if (cancelled) return;
+      const ratio = PIXEL_W / PIXEL_H;
+      let sw = img.naturalWidth;
+      let sh = sw / ratio;
+      if (sh > img.naturalHeight) {
+        sh = img.naturalHeight;
+        sw = sh * ratio;
+      }
+      const sx = (img.naturalWidth - sw) / 2;
+      const sy = (img.naturalHeight - sh) / 2;
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, PIXEL_W, PIXEL_H);
+    };
+    img.src = src;
+    return () => {
+      cancelled = true;
+      img.onload = null;
+    };
+  }, [item.css, item.kind]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={PIXEL_W}
+      height={PIXEL_H}
+      className="absolute inset-0 w-full h-full"
+      style={{ imageRendering: 'pixelated' }}
+    />
+  );
+}
 
 interface BackgroundsScreenProps {
   points: number;
@@ -16,9 +98,22 @@ interface BackgroundsScreenProps {
 
 export default function BackgroundsScreen({ points, ownedIds, activeId, onBuy, onSelect, onBack, prices }: BackgroundsScreenProps) {
   const [flash, setFlash] = useState<string | null>(null);
+  const [revealedIds, setRevealedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setRevealedIds(loadRevealedBackgrounds());
+  }, []);
+
+  function handleReveal(id: string) {
+    if (revealedIds.includes(id)) return;
+    const next = [...revealedIds, id];
+    setRevealedIds(next);
+    saveRevealedBackgrounds(next);
+  }
 
   function handleBuy(item: BackgroundItem) {
     const owned = ownedIds.includes(item.id);
+    if (!owned && !revealedIds.includes(item.id)) return;
     if (!owned && points < item.price) {
       setFlash(item.id);
       setTimeout(() => setFlash(null), 1200);
@@ -85,26 +180,48 @@ export default function BackgroundsScreen({ points, ownedIds, activeId, onBuy, o
             const owned = ownedIds.includes(item.id);
             const isActive = activeId === item.id;
             const affordable = points >= item.price;
+            const revealed = revealedIds.includes(item.id);
+            const showFull = owned || revealed;
+            const showPixelated = !showFull && affordable;
+            const canBuy = affordable && revealed;
             return (
               <div
                 key={item.id}
                 className={`rounded-2xl overflow-hidden border transition-all ${isActive ? 'border-amber-400 ring-2 ring-amber-400/40' : owned ? 'border-slate-700' : 'border-slate-800'}`}
               >
                 <div className="relative aspect-[3/4] bg-slate-900">
-                  <div
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={
-                      item.kind === 'photo'
-                        ? { backgroundImage: item.css }
-                        : { background: item.css }
-                    }
-                  >
-                    {item.kind === 'cartoon' && (
+                  {showFull ? (
+                    <div
+                      className="absolute inset-0 bg-cover bg-center"
+                      style={
+                        item.kind === 'photo'
+                          ? { backgroundImage: item.css }
+                          : { background: item.css }
+                      }
+                    >
+                      {item.kind === 'cartoon' && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <Image className="w-8 h-8 text-white/30" />
+                        </div>
+                      )}
+                    </div>
+                  ) : showPixelated ? (
+                    <>
+                      <PixelatedPreview item={item} />
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <Image className="w-8 h-8 text-white/30" />
+                        <button
+                          onClick={() => handleReveal(item.id)}
+                          className="px-3 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 transition-all active:scale-95 bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25"
+                        >
+                          <Eye className="w-3 h-3" /> Felfedés
+                        </button>
                       </div>
-                    )}
-                  </div>
+                    </>
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <Lock className="w-8 h-8 text-white/30" />
+                    </div>
+                  )}
                   <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/60 text-[10px] font-semibold text-white flex items-center gap-0.5">
                     <ShellFanIcon className="w-2.5 h-2.5 text-amber-300" /> {item.price}
                   </span>
@@ -118,14 +235,14 @@ export default function BackgroundsScreen({ points, ownedIds, activeId, onBuy, o
                   <span className="text-xs font-medium text-slate-200 truncate block">{item.name}</span>
                   <button
                     onClick={() => handleBuy(item)}
-                    disabled={!owned && !affordable}
+                    disabled={!owned && !canBuy}
                     className={`
                       w-full py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 transition-all active:scale-95
                       ${isActive
                         ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
                         : owned
                         ? 'bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700'
-                        : affordable
+                        : canBuy
                         ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25'
                         : 'bg-slate-800/50 text-slate-600 cursor-not-allowed'
                       }
