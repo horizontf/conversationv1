@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, type CSSProperties } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useRef, type CSSProperties } from 'react';
 import {
   ArrowLeft,
   Hand,
@@ -124,6 +124,33 @@ export default function GameScreen({
     : undefined;
 
   const cardNumber = Math.min(state.currentCardIndex + 1, totalCards);
+
+  // Warm the cache for the next picture cards so the new card never shows the previous picture while it loads.
+  useEffect(() => {
+    for (let k = 1; k <= 3; k++) {
+      const gi = state.cardOrder[state.currentCardIndex + k];
+      const url = gi === undefined ? undefined : state.questions[gi]?.imageUrl;
+      if (url) {
+        const preload = new window.Image();
+        preload.src = url;
+      }
+    }
+  }, [state.currentCardIndex, state.cardOrder, state.questions]);
+
+  // Keep the page scroll position when the card changes.
+  const scrollYRef = useRef(0);
+  useEffect(() => {
+    const onScroll = () => {
+      scrollYRef.current = window.scrollY;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  useLayoutEffect(() => {
+    if (Math.abs(window.scrollY - scrollYRef.current) > 1) {
+      window.scrollTo({ top: scrollYRef.current, left: 0, behavior: 'instant' });
+    }
+  }, [state.currentCardIndex]);
 
   const triggerZeroShake = useCallback(() => {
     setZeroShake(true);
@@ -584,7 +611,8 @@ export default function GameScreen({
                   || t.clientY - rect.top < EDGE || rect.bottom - t.clientY < EDGE;
                 const box = questionBoxRef.current;
                 const scrollable = !!box && box.scrollHeight > box.clientHeight + 1;
-                touchStartRef.current = { x: t.clientX, y: t.clientY, time: Date.now(), guarded: scrollable && !inEdge };
+                const pageScrollable = document.documentElement.scrollHeight > window.innerHeight + 1;
+                touchStartRef.current = { x: t.clientX, y: t.clientY, time: Date.now(), guarded: (scrollable && !inEdge) || pageScrollable };
               }}
               onTouchEnd={(e) => {
                 if (shuffle.isActive()) { touchStartRef.current = null; return; }
@@ -621,6 +649,7 @@ export default function GameScreen({
                 >
                   {currentQuestion?.imageUrl && (
                     <img
+                      key={currentQuestion.imageUrl}
                       src={currentQuestion.imageUrl}
                       alt=""
                       className="w-full h-full object-cover"
