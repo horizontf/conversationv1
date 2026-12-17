@@ -323,18 +323,11 @@ body {
 .deal-right-anim { animation: dealIn 0.35s ease-out; }
 .deal-left-anim { animation: dealInFromLeft 0.35s ease-out; }
 .shuffle-lift { animation: shuffleLift 1s ease-out both; }
-.shuffle-wander { animation: shuffleAir 2s ease-in-out infinite; }
+.shuffle-wander { transform: translateX(0) scale(0.8); opacity: 1; }
 .shuffle-return { animation: shuffleReturn 1s ease-in-out both; }
 @keyframes shuffleLift {
   from { transform: translate(75%, 95%) scale(0.25); opacity: 0; }
   to { transform: translate(0, 0) scale(0.8); opacity: 1; }
-}
-@keyframes shuffleAir {
-  0%, 100% { transform: translate(0, 0) scale(0.8); opacity: 1; }
-  20% { transform: translate(var(--sx1), var(--sy1)) rotate(var(--sr1)) scale(0.8); }
-  40% { transform: translate(var(--sx2), var(--sy2)) rotate(var(--sr2)) scale(0.8); }
-  60% { transform: translate(var(--sx3), var(--sy3)) rotate(var(--sr3)) scale(0.8); }
-  80% { transform: translate(var(--sx4), var(--sy4)) rotate(var(--sr4)) scale(0.8); }
 }
 @keyframes shuffleReturn {
   from { transform: var(--shuffle-return-transform, translate(0, 0) scale(0.8)); opacity: 1; }

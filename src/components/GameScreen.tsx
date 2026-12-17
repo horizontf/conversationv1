@@ -12,7 +12,7 @@ import { shuffleArray, getCategoryById, darkenColor, getQuestionPoints, getFavor
 import { loadFavoriteEntries } from '../storage';
 import { BACKGROUNDS } from '../backgrounds';
 import { playCardFlip, playShuffleSpin } from '../sounds';
-import { useShuffle } from '../hooks/use-shuffle';
+import { useShuffle, useShuffleLayers } from '../hooks/use-shuffle';
 
 export const FAVORITES_CATEGORY_ID = '__favorites__';
 export const FAVORITES_CATEGORY_NAME = 'Kedvencek';
@@ -29,6 +29,13 @@ interface GameScreenProps {
   drawDelay: number;
   activeBackgroundId: string | null;
   totalPoints: number;
+}
+
+interface ShuffleBack {
+  categoryId: string;
+  color: string;
+  imageUrl?: string | undefined;
+  vars: CSSProperties;
 }
 
 export default function GameScreen({
@@ -51,14 +58,15 @@ export default function GameScreen({
     });
   }, () => setTableEmpty(true));
   const shuffleAnim = shuffle.phase !== 'idle';
+  useShuffleLayers(shuffleAreaRef, shuffle.phase);
   const [hasFlipped, setHasFlipped] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(drawDelay);
   const [timerRunning, setTimerRunning] = useState(false);
   const [shakeAnim, setShakeAnim] = useState(false);
   const [sweepAnim, setSweepAnim] = useState<'left' | 'right' | 'up' | 'downLeft' | 'downRight' | null>(null);
   const [dealAnim, setDealAnim] = useState<'left' | 'right' | null>(null);
-  const [shuffleVars, setShuffleVars] = useState<CSSProperties>({});
-  const [shuffleGhosts, setShuffleGhosts] = useState<{ color: string; vars: CSSProperties }[]>([]);
+  const [shuffleBacks, setShuffleBacks] = useState<ShuffleBack[]>([]);
+  const shuffleBacksRef = useRef<ShuffleBack[]>([]);
   const stateRef = useRef(state);
   stateRef.current = state;
   const categoriesRef = useRef(categories);
@@ -217,27 +225,23 @@ export default function GameScreen({
     if (!shuffle.request()) return;
     playShuffleSpin(3);
     if (extending) return;
-    const r = (n: number) => `${Math.round((Math.random() * 2 - 1) * n)}`;
-    const vars: Record<string, string> = {};
-    for (let i = 1; i <= 4; i++) {
-      vars[`--sx${i}`] = `${r(45)}%`;
-      vars[`--sy${i}`] = `${r(30)}%`;
-      vars[`--sr${i}`] = `${r(20)}deg`;
+    if (shuffleBacksRef.current.length === 0) {
+      const questions = stateRef.current.questions;
+      const catIds = Array.from(new Set(questions.map((q) => q.categoryId)));
+      shuffleBacksRef.current = Array.from({ length: 5 }, (_, index) => {
+        const id = catIds[Math.floor(Math.random() * catIds.length)] ?? '';
+        const category = categoriesRef.current.find((cat) => cat.id === id);
+        const candidates = questions.filter((q) => q.categoryId === id);
+        const question = candidates[Math.floor(Math.random() * candidates.length)];
+        return {
+          categoryId: id,
+          color: darkenColor(category?.color ?? '#f59e0b', 0.5),
+          imageUrl: question?.imageUrl,
+          vars: { '--shuffle-x': (index % 2 ? -1 : 1) * (25 + Math.random() * 20), zIndex: index + 1 } as CSSProperties,
+        };
+      });
+      setShuffleBacks(shuffleBacksRef.current);
     }
-    setShuffleVars(vars as CSSProperties);
-    const catIds = Array.from(new Set(stateRef.current.questions.map((q) => q.categoryId)));
-    const ghosts = [0, 1, 2, 3].map(() => {
-      const gv: Record<string, string> = {};
-      for (let i = 1; i <= 4; i++) {
-        gv[`--sx${i}`] = `${r(45)}%`;
-        gv[`--sy${i}`] = `${r(30)}%`;
-        gv[`--sr${i}`] = `${r(20)}deg`;
-      }
-      const id = catIds[Math.floor(Math.random() * catIds.length)];
-      const c = categoriesRef.current.find((cat) => cat.id === id)?.color ?? '#f59e0b';
-      return { color: darkenColor(c, 0.5), vars: gv as CSSProperties };
-    });
-    setShuffleGhosts(ghosts);
     setTableEmpty(true);
     setState((prev) => ({
       ...prev,
@@ -537,15 +541,15 @@ export default function GameScreen({
 
       {/* Card area */}
       <div ref={shuffleAreaRef} data-shuffle-phase={shuffle.phase} className="game-card-area relative flex flex-col items-center px-2 pt-2.5 pb-2">
-        {shuffleAnim && shuffleGhosts.map((g, i) => (
+        {shuffleAnim && shuffleBacks.slice(1).map((g, i) => (
           <div
             key={i}
+            data-testid="shuffle-back"
+            data-category-id={g.categoryId}
             className={`game-card-slot shuffle-wander-anim shuffle-${shuffle.phase} absolute left-0 right-0 mx-auto top-2.5 rounded-3xl overflow-hidden pointer-events-none`}
-            style={{ ...backStyle, border: `2px solid ${g.color}`, animationDelay: shuffle.phase === 'lift' ? `${(i + 1) * 0.2}s` : '0s', opacity: 0, ...g.vars }}
+            style={{ animationDelay: shuffle.phase === 'lift' ? `${(i + 1) * 0.2}s` : '0s', ...g.vars }}
           >
-            <svg className="absolute inset-0 w-full h-full opacity-[0.18]" viewBox="0 0 200 280" fill="none">
-              {[90, 70, 50, 30, 10].map((r) => <circle key={r} cx="100" cy="140" r={r} stroke={g.color} strokeWidth="2" />)}
-            </svg>
+            <ShuffleCardBack back={g} style={backStyle} />
           </div>
         ))}
         {tableEmpty && !deckEmpty && !shuffleAnim ? (
@@ -566,7 +570,7 @@ export default function GameScreen({
                 shuffleAnim ? `shuffle-wander-anim shuffle-${shuffle.phase} pointer-events-none`
                 : sweepAnim === 'left' ? 'sweep-left-anim' : sweepAnim === 'up' ? 'sweep-up-anim'
                 : sweepAnim === 'downLeft' ? 'sweep-down-left-anim' : sweepAnim === 'downRight' ? 'sweep-down-right-anim' : ''
-              } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`} style={{ ...shuffleVars }}>
+              } ${dealAnim === 'left' ? 'deal-left-anim' : dealAnim === 'right' ? 'deal-right-anim' : ''}`} style={shuffleAnim ? shuffleBacks[0]?.vars : {}}>
             <div
               className={`card-inner relative w-full h-full ${state.isFlipped ? 'flipped' : ''} ${shuffleAnim || dealAnim ? 'shuffling' : ''} ${shakeAnim ? 'shake-anim' : ''}`}
               onClick={handleCardTap}
@@ -605,7 +609,11 @@ export default function GameScreen({
               onTouchCancel={() => { touchStartRef.current = null; suppressTouchClickRef.current = true; }}
             >
               {/* Card back (shown when not flipped) */}
-              {isEmotionsCard ? (
+              {shuffleAnim && shuffleBacks[0] ? (
+                <div data-testid="shuffle-back" data-category-id={shuffleBacks[0].categoryId} className="card-face card-front-face rounded-3xl overflow-hidden">
+                  <ShuffleCardBack back={shuffleBacks[0]} style={backStyle} />
+                </div>
+              ) : isEmotionsCard ? (
                 <div
                   className="card-face card-front-face rounded-3xl overflow-hidden cursor-pointer"
                   style={{ border: `2px solid ${backColor}` }}
@@ -775,7 +783,20 @@ function ControlButton({ icon, label, onClick, onHoldStart, onHoldEnd, active, d
       >
         {icon}
       </button>
-      <span className="max-w-16 text-center text-[10px] leading-tight text-slate-500 font-medium">{label}</span>
+      <span className={`${label === 'Keverés váltás 5s' ? 'whitespace-nowrap' : 'max-w-16'} text-center text-[10px] leading-tight text-slate-500 font-medium`}>{label}</span>
+    </div>
+  );
+}
+
+function ShuffleCardBack({ back, style }: { back: ShuffleBack; style: CSSProperties }) {
+  return (
+    <div className="absolute inset-0 rounded-3xl overflow-hidden" style={{ ...style, border: `2px solid ${back.color}` }}>
+      {back.imageUrl ? <img src={back.imageUrl} alt="" className="w-full h-full object-cover" draggable={false} /> : (
+        <svg className="absolute inset-0 w-full h-full opacity-[0.18]" viewBox="0 0 200 280" fill="none">
+          {[90, 70, 50, 30, 10].map((r) => <circle key={r} cx="100" cy="140" r={r} stroke={back.color} strokeWidth="2" />)}
+          <path d="M20 60 Q100 20 180 60 M20 220 Q100 260 180 220 M40 40 L160 40 M40 240 L160 240" stroke={back.color} strokeWidth="1.5" />
+        </svg>
+      )}
     </div>
   );
 }

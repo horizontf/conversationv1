@@ -1,4 +1,50 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+
+export function randomShuffleLayer(cardCount: number) {
+  return Math.floor(Math.random() * cardCount) + 1;
+}
+
+// Every leg finishes before the next starts: layer changes happen at the
+// sideways endpoint, never while a card crosses another card.
+export function useShuffleLayers(area: RefObject<HTMLDivElement | null>, phase: string) {
+  useEffect(() => {
+    if (phase !== 'wander') return;
+    const cards = Array.from(area.current?.querySelectorAll<HTMLElement>('.shuffle-wander-anim') ?? []);
+    const animations = new Set<Animation>();
+    let stopped = false;
+    cards.forEach((card) => {
+      if (!card.animate) return;
+      const distance = Number(card.style.getPropertyValue('--shuffle-x')) || 40;
+      let leg = 0;
+      let from = 'translateX(0%) scale(0.8)';
+      const move = () => {
+        if (stopped) return;
+        const x = [distance, 0, -distance, 0][leg % 4] ?? 0;
+        const to = `translateX(${x}%) scale(0.8)`;
+        const animation = card.animate([{ transform: from }, { transform: to }], {
+          duration: 500, easing: 'ease-in-out', fill: 'forwards',
+        });
+        animations.add(animation);
+        animation.onfinish = () => {
+          if (stopped) return;
+          card.style.transform = to;
+          if (leg % 2 === 0) card.style.zIndex = String(randomShuffleLayer(cards.length));
+          animation.cancel();
+          animations.delete(animation);
+          from = to;
+          leg += 1;
+          move();
+        };
+      };
+      move();
+    });
+    return () => {
+      stopped = true;
+      animations.forEach((animation) => animation.cancel());
+      cards.forEach((card) => { card.style.removeProperty('transform'); });
+    };
+  }, [area, phase]);
+}
 
 // One cycle is six seconds; the last second is a locked landing.
 export function useShuffle(onLanding: () => void, onFinish: () => void) {
