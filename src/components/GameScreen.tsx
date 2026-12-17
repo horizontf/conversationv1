@@ -514,17 +514,17 @@ export default function GameScreen({
             disabled={!canShuffle}
           />
         </div>
-        <div className="flex min-w-0 flex-col items-center pt-2">
-          <div className="flex flex-col items-center gap-1">
+        <div className="flex h-[3.25rem] min-w-0 flex-col items-center justify-end gap-1">
+          {drawLocked && (
+            <span className="text-[10px] text-slate-600 flex items-center gap-0.5">
+              <Hourglass className="w-2.5 h-2.5" />
+              {secondsLeft}s
+            </span>
+          )}
+          <div className="flex items-end gap-6 whitespace-nowrap">
             <span className="text-sm font-semibold text-slate-200">
               {deckEmpty ? totalCards : cardNumber} / {totalCards}
             </span>
-            {drawLocked && (
-              <span className="text-[10px] text-slate-600 flex items-center gap-0.5">
-                <Hourglass className="w-2.5 h-2.5" />
-                {secondsLeft}s
-              </span>
-            )}
             <span className="text-[17px] font-bold text-sky-400 flex items-center gap-0.5">
               <ShellFanIcon className="w-6 h-6 text-amber-400/80" />
               {totalPoints}
@@ -813,7 +813,7 @@ function ControlButton({ icon, label, onClick, onHoldStart, onHoldEnd, active, d
       >
         {icon}
       </button>
-      <span className={`${label === 'Keverés váltás 5s' ? 'whitespace-nowrap' : 'max-w-16'} text-center text-[10px] leading-tight text-slate-500 font-medium`}>{label}</span>
+      <span className={`${label === 'Keverés váltás 3s' ? 'whitespace-nowrap' : 'max-w-16'} text-center text-[10px] leading-tight text-slate-500 font-medium`}>{label}</span>
     </div>
   );
 }
