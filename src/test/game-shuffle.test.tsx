@@ -72,7 +72,7 @@ describe('Shuffle extension', () => {
     }
   });
 
-  it('changes layers only at sideways endpoints without vertical jumps', () => {
+  it('moves in distinct directions and changes layers only at continuous turning points', () => {
     const legs: { card: HTMLElement; frames: Keyframe[]; onfinish: (() => void) | null; cancel: ReturnType<typeof vi.fn> }[] = [];
     const original = HTMLElement.prototype.animate;
     HTMLElement.prototype.animate = function (frames) {
@@ -83,6 +83,16 @@ describe('Shuffle extension', () => {
     try {
       setup(); shake(); advance(1800);
       expect(legs).toHaveLength(5);
+      const endpoints = legs.map((entry) => String(entry.frames[1]?.['transform']));
+      expect(new Set(endpoints).size).toBe(5);
+      const coordinates = endpoints.map((transform) => {
+        const match = /translate\(([-\d.]+)%, ([-\d.]+)%\)/.exec(transform)!;
+        return [Number(match[1]), Number(match[2])];
+      });
+      expect(coordinates.some(([x]) => x! > 0)).toBe(true);
+      expect(coordinates.some(([x]) => x! < 0)).toBe(true);
+      expect(coordinates.some(([, y]) => y! > 0)).toBe(true);
+      expect(coordinates.some(([, y]) => y! < 0)).toBe(true);
       const leg = legs[0]!;
       const initialLayer = leg.card.style.zIndex;
       vi.spyOn(Math, 'random').mockReturnValue(initialLayer === '5' ? 0 : 0.999);
@@ -93,11 +103,12 @@ describe('Shuffle extension', () => {
       expect(Number(leg.card.style.zIndex)).toBeLessThanOrEqual(5);
       const returnLeg = legs[5]!;
       expect(returnLeg.frames[0]).toEqual(leg.frames[1]);
-      expect(returnLeg.frames[1]?.['transform']).toBe('translateX(0%) scale(0.8)');
+      expect(returnLeg.frames[1]?.['transform']).toBe('translate(0%, 0%) scale(0.8)');
       const layer = leg.card.style.zIndex;
       act(() => { returnLeg.onfinish?.(); });
       expect(leg.card.style.zIndex).toBe(layer);
-      expect(legs.every((entry) => entry.frames.every((frame) => /^translateX\(.+\) scale\(0\.8\)$/.test(String(frame['transform']))))).toBe(true);
+      expect(legs[6]?.frames[0]).toEqual(returnLeg.frames[1]);
+      expect(legs.every((entry) => entry.frames.every((frame) => /^translate\(.+%, .+%\) scale\(0\.8\)$/.test(String(frame['transform']))))).toBe(true);
     } finally {
       HTMLElement.prototype.animate = original;
     }

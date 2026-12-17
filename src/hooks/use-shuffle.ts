@@ -4,23 +4,26 @@ export function randomShuffleLayer(cardCount: number) {
   return Math.floor(Math.random() * cardCount) + 1;
 }
 
-// Every leg finishes before the next starts: layer changes happen at the
-// sideways endpoint, never while a card crosses another card.
+// Each card follows a distinct radial path. Every leg finishes before the
+// next starts, so layer changes stay at the outer turning points.
 export function useShuffleLayers(area: RefObject<HTMLDivElement | null>, phase: string) {
   useEffect(() => {
     if (phase !== 'wander') return;
     const cards = Array.from(area.current?.querySelectorAll<HTMLElement>('.shuffle-wander-anim') ?? []);
     const animations = new Set<Animation>();
     let stopped = false;
-    cards.forEach((card) => {
+    cards.forEach((card, index) => {
       if (!card.animate) return;
-      const distance = Number(card.style.getPropertyValue('--shuffle-x')) || 40;
+      const distance = Math.abs(Number(card.style.getPropertyValue('--shuffle-x'))) || 40;
+      const angle = (index * 2 * Math.PI) / cards.length;
+      const endpointX = Math.cos(angle) * distance;
+      const endpointY = Math.sin(angle) * distance * 0.7;
       let leg = 0;
-      let from = 'translateX(0%) scale(0.8)';
+      let from = 'translate(0%, 0%) scale(0.8)';
       const move = () => {
         if (stopped) return;
-        const x = [distance, 0, -distance, 0][leg % 4] ?? 0;
-        const to = `translateX(${x}%) scale(0.8)`;
+        const direction = [1, 0, -1, 0][leg % 4] ?? 0;
+        const to = `translate(${endpointX * direction}%, ${endpointY * direction}%) scale(0.8)`;
         const animation = card.animate([{ transform: from }, { transform: to }], {
           duration: 500, easing: 'ease-in-out', fill: 'forwards',
         });
