@@ -385,9 +385,9 @@ export default function GameScreen({
           currentCardIndex: prev.currentCardIndex + 1,
           isFlipped: false,
         };
-      }, 'right');
+      });
       setTimerRunning(false);
-    });
+    }, 'right');
   }, [sweepAnim, deckEmpty, state, drawDelay, drawLocked, runSweep, categories, triggerZeroShake, shakeCard]);
 
   const markDone = useCallback(() => {
