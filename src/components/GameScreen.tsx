@@ -150,7 +150,7 @@ export default function GameScreen({
     if (Math.abs(window.scrollY - scrollYRef.current) > 1) {
       window.scrollTo({ top: scrollYRef.current, left: 0, behavior: 'instant' });
     }
-  }, [state.currentCardIndex]);
+  }, [state.currentCardIndex, state.isFlipped]);
 
   const triggerZeroShake = useCallback(() => {
     setZeroShake(true);
@@ -494,7 +494,7 @@ export default function GameScreen({
   }, [toggleFlip]);
 
   return (
-    <div className="screen-enter app-screen relative flex flex-col safe-top safe-bottom">
+    <div className="screen-enter app-screen relative flex flex-col safe-top safe-bottom overflow-clip">
       {/* Header */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 px-2 py-3 border-b border-slate-800/50">
         <div className="flex items-start gap-2">

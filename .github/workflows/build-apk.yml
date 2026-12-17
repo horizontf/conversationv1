@@ -31,7 +31,7 @@ jobs:
         run: |
           mkdir -p dist && touch dist/index.html
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          echo '{"appId":"com.beszelgetokartyak.app3","appName":"Beszelgetokartyak","webDir":"dist","server":{"url":"https://conversationv1.lovable.app","cleartext":false,"allowNavigation":["*"]}}' > capacitor.config.json
+          echo '{"appId":"com.beszelgetokartyak.app3","appName":"Beszelgetokartyak","webDir":"dist","server":{"url":"https://conversationv1.lovable.app","cleartext":false,"allowNavigation":["*"]},"plugins":{"SystemBars":{"hidden":true,"insetsHandling":"disable"}}}' > capacitor.config.json
           npx cap add android
           
       - name: Enable Fullscreen Immersive Mode
