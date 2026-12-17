@@ -602,6 +602,7 @@ export default function GameScreen({
                 }
                 if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
                   if (dx > 0) handleRightSweep();
+                  else drawFromDeck();
                 } else if (dy < -60 && Math.abs(dy) > Math.abs(dx)) {
                   handleUpSweep();
                 }
