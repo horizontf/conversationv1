@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Eye, Image, Lock, Sparkles } from 'lucide-react';
+import { ArrowLeft, Check, Eye, Image, Sparkles } from 'lucide-react';
 import ShellFanIcon from './ShellFanIcon';
 import { BACKGROUNDS } from '@/backgrounds';
 import { loadRevealedBackgrounds, saveRevealedBackgrounds } from '@/storage';
@@ -182,7 +182,7 @@ export default function BackgroundsScreen({ points, ownedIds, activeId, onBuy, o
             const affordable = points >= item.price;
             const revealed = revealedIds.includes(item.id);
             const showFull = owned || revealed;
-            const showPixelated = !showFull && affordable;
+            const showPixelated = !showFull;
             const canBuy = affordable && revealed;
             return (
               <div
@@ -205,22 +205,20 @@ export default function BackgroundsScreen({ points, ownedIds, activeId, onBuy, o
                         </div>
                       )}
                     </div>
-                  ) : showPixelated ? (
+                  ) : (
                     <>
                       <PixelatedPreview item={item} />
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <button
-                          onClick={() => handleReveal(item.id)}
-                          className="px-3 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 transition-all active:scale-95 bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25"
-                        >
-                          <Eye className="w-3 h-3" /> Felfedés
-                        </button>
-                      </div>
+                      {affordable && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <button
+                            onClick={() => handleReveal(item.id)}
+                            className="px-3 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 transition-all active:scale-95 bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25"
+                          >
+                            <Eye className="w-3 h-3" /> Felfedés
+                          </button>
+                        </div>
+                      )}
                     </>
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Lock className="w-8 h-8 text-white/30" />
-                    </div>
                   )}
                   <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/60 text-[10px] font-semibold text-white flex items-center gap-0.5">
                     <ShellFanIcon className="w-2.5 h-2.5 text-amber-300" /> {item.price}
