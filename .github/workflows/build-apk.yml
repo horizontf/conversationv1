@@ -31,15 +31,17 @@ jobs:
         run: |
           mkdir -p dist && touch dist/index.html
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          echo '{"appId":"com.beszelgetokartyak.app3","appName":"Beszelgetokartyak","webDir":"dist","server":{"url":"https://conversationv1.lovable.app","cleartext":false,"allowNavigation":["*"]},"plugins":{"SystemBars":{"hidden":true,"insetsHandling":"disable"}}}' > capacitor.config.json
+          echo '{"appId":"com.beszelgetokartyak.app3","appName":"Beszelgetokartyak","webDir":"dist","server":{"url":"https://conversationv1.lovable.app","cleartext":false,"allowNavigation":["*"]}}' > capacitor.config.json
           npx cap add android
           
       - name: Enable Fullscreen Immersive Mode
         run: |
-          sed -i 's|</style>|    <item name="android:windowFullscreen">true</item>\n    <item name="android:windowContentOverlay">@null</item>\n</style>|g' android/app/src/main/res/values/styles.xml
+          sed -i 's|</style>|    <item name="android:windowContentOverlay">@null</item>\n    <item name="android:windowLightStatusBar">false</item>\n</style>|g' android/app/src/main/res/values/styles.xml
           cat << 'EOF' > android/app/src/main/java/com/beszelgetokartyak/app3/MainActivity.java
           package com.beszelgetokartyak.app3;
 
+          import android.graphics.Color;
+          import android.graphics.drawable.ColorDrawable;
           import android.os.Build;
           import android.os.Bundle;
           import android.view.View;
@@ -57,6 +59,9 @@ jobs:
                       lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
                       getWindow().setAttributes(lp);
                   }
+                  getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
+                  getWindow().setStatusBarColor(Color.BLACK);
+                  getWindow().setNavigationBarColor(Color.BLACK);
                   hideSystemUI();
               }
 
@@ -72,17 +77,16 @@ jobs:
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                       WindowInsetsController controller = getWindow().getInsetsController();
                       if (controller != null) {
-                          controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                          controller.show(WindowInsets.Type.statusBars());
+                          controller.hide(WindowInsets.Type.navigationBars());
                           controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                          controller.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
                       }
                   } else {
-                      getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
                       getWindow().getDecorView().setSystemUiVisibility(
                           View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                           | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                          | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                           | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                          | View.SYSTEM_UI_FLAG_FULLSCREEN
                           | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                       );
                   }

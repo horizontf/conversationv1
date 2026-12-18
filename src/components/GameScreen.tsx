@@ -501,35 +501,34 @@ export default function GameScreen({
         <button
           onClick={onBack}
           aria-label="Vissza"
-          className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 active:scale-90 transition-transform"
+          className="mt-[6px] w-10 h-10 flex items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 active:scale-90 transition-transform"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
           <ControlButton
             icon={shuffleMode === 'button' ? <TapIcon className="w-7 h-7" /> : <ShakeIcon className="w-7 h-7" />}
             label="Keverés váltás 3s"
+            labelClassName="text-[#7b899c]"
             onClick={handleShufflePressEnd}
             onHoldStart={handleShufflePressStart}
             onHoldEnd={handleShufflePressEnd}
             disabled={!canShuffle}
           />
         </div>
-        <div className="flex h-[3.25rem] min-w-0 flex-col items-center justify-end gap-1">
+        <div className="relative flex h-[3.25rem] min-w-0 items-center justify-evenly whitespace-nowrap">
+          <span className="text-sm font-semibold text-[#e6ebf2]">
+            {deckEmpty ? totalCards : cardNumber} / {totalCards}
+          </span>
+          <span className="text-[17px] font-bold text-[#56c7f9] flex items-center gap-0.5">
+            <ShellFanIcon className="w-6 h-6 text-amber-400/80" />
+            {totalPoints}
+          </span>
           {drawLocked && (
-            <span className="text-[10px] text-slate-600 flex items-center gap-0.5">
+            <span className="absolute left-0 right-0 top-full mt-0.5 flex items-center justify-center gap-0.5 text-[10px] text-[#636f80]">
               <Hourglass className="w-2.5 h-2.5" />
               {secondsLeft}s
             </span>
           )}
-          <div className="flex items-end gap-6 whitespace-nowrap">
-            <span className="text-sm font-semibold text-slate-200">
-              {deckEmpty ? totalCards : cardNumber} / {totalCards}
-            </span>
-            <span className="text-[17px] font-bold text-sky-400 flex items-center gap-0.5">
-              <ShellFanIcon className="w-6 h-6 text-amber-400/80" />
-              {totalPoints}
-            </span>
-          </div>
         </div>
         <div className="flex items-start gap-2">
           <button
@@ -551,12 +550,12 @@ export default function GameScreen({
                 {favoriteCount}
               </span>
             </span>
-            <span className="text-[10px] text-slate-500 font-medium">Kedvenc</span>
+            <span className="text-[10px] text-[#7b899c] font-medium">Kedvenc</span>
           </button>
           <button
             onClick={onHome}
             aria-label="Főoldal"
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 active:scale-90 transition-transform"
+            className="mt-[6px] w-10 h-10 flex items-center justify-center rounded-xl bg-slate-800/80 text-slate-300 active:scale-90 transition-transform"
           >
             <Home className="w-5 h-5" />
           </button>
@@ -791,9 +790,10 @@ interface ControlButtonProps {
   active?: boolean;
   disabled?: boolean;
   activeClassName?: string;
+  labelClassName?: string;
 }
 
-function ControlButton({ icon, label, onClick, onHoldStart, onHoldEnd, active, disabled, activeClassName }: ControlButtonProps) {
+function ControlButton({ icon, label, onClick, onHoldStart, onHoldEnd, active, disabled, activeClassName, labelClassName = 'text-slate-500' }: ControlButtonProps) {
   return (
     <div className="flex flex-col items-center gap-1">
       <button
@@ -813,7 +813,7 @@ function ControlButton({ icon, label, onClick, onHoldStart, onHoldEnd, active, d
       >
         {icon}
       </button>
-      <span className={`${label === 'Keverés váltás 3s' ? 'whitespace-nowrap' : 'max-w-16'} text-center text-[10px] leading-tight text-slate-500 font-medium`}>{label}</span>
+      <span className={`${label === 'Keverés váltás 3s' ? 'whitespace-nowrap' : 'max-w-16'} text-center text-[10px] leading-tight ${labelClassName} font-medium`}>{label}</span>
     </div>
   );
 }
