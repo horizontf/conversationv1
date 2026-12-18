@@ -40,7 +40,7 @@ export const DEFAULT_CATEGORIES: CardCategory[] = [
       'Mi a legfontosabb dolog, amit egy kapcsolatban keresel?',
       'Ki volt rád a legnagyobb hatással életedben?',
       'Mi az, amit megtanultál a szüleid kapcsolatából?',
-      'Mi a legnagyobb félreértés, ami előfordult egy barátságodban?',
+      'Mi volt a legnagyobb félreértésed egy barátoddal?',
       'Mit jelent számodra a bizalom?',
       'Mi az, amit nehéz megbocsátani?',
       'Ki az, akit mostanában hiányolsz?',
