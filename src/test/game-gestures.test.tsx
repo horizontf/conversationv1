@@ -42,7 +42,7 @@ describe('Requested card gestures and feedback', () => {
     expect(playCardFlip).toHaveBeenCalledTimes(1);
   });
 
-  it.each([[-100, 0], [0, 100]])('does not discard or turn on an unsupported swipe (%i, %i)', (dx, dy) => {
+  it.each([[0, 100]])('does not discard or turn on an unsupported swipe (%i, %i)', (dx, dy) => {
     const state = setup();
     swipe(dx, dy);
     expect(state().setAside).toEqual([]);

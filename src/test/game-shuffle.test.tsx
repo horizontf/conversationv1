@@ -25,7 +25,7 @@ function shake() {
   fireEvent(window, event);
 }
 function press() {
-  const button = screen.getByRole('button', { name: 'Keverés váltás 5s' });
+  const button = screen.getByRole('button', { name: 'Keverés váltás 3s' });
   fireEvent.pointerDown(button);
   fireEvent.pointerUp(button);
   fireEvent.click(button);

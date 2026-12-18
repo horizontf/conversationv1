@@ -183,13 +183,19 @@ body {
 }
 
 .game-card-slot {
-  width: min(100%, 472px);
-  height: calc(min(calc(100cqw - 32px), 400px) * 1.6 + 36px);
+  /* Card width: limited by the area width, the 400px cap and the viewport height left after the header, controls, paddings and system bar insets. */
+  --card-w: min(
+    calc(100cqw - 32px),
+    400px,
+    max(160px, calc((100dvh - 290px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.6))
+  );
+  width: min(100%, 472px, calc(var(--card-w) * 1.18 + 4px));
+  height: calc(var(--card-w) * 1.6 + 36px);
   flex-shrink: 0;
 }
 
 .game-card-slot.shuffle-wander-anim.absolute {
-  width: min(calc(100% - 1rem), 472px);
+  width: min(calc(100% - 1rem), 472px, calc(var(--card-w) * 1.18 + 4px));
 }
 
 /* Card flip 3D */

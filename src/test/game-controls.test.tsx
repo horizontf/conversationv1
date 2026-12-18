@@ -21,7 +21,7 @@ function setup(flipped = false) {
 
 function advance(ms: number) { act(() => { vi.advanceTimersByTime(ms); }); }
 function press() {
-  const button = screen.getByRole('button', { name: 'Keverés váltás 5s' });
+  const button = screen.getByRole('button', { name: 'Keverés váltás 3s' });
   fireEvent.pointerDown(button); fireEvent.pointerUp(button); fireEvent.click(button);
 }
 
@@ -29,12 +29,12 @@ describe('Game controls', () => {
   beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); });
   afterEach(() => { cleanup(); localStorage.clear(); vi.useRealTimers(); });
 
-  it('switches from shaking to button mixing after five seconds, not before', () => {
+  it('switches from shaking to button mixing after three seconds, not before', () => {
     const phase = setup();
-    const button = screen.getByRole('button', { name: 'Keverés váltás 5s' });
-    fireEvent.pointerDown(button); advance(4999); fireEvent.click(button);
+    const button = screen.getByRole('button', { name: 'Keverés váltás 3s' });
+    fireEvent.pointerDown(button); advance(2999); fireEvent.click(button);
     expect(phase()).toBe('idle');
-    fireEvent.pointerDown(button); advance(5000); fireEvent.click(button);
+    fireEvent.pointerDown(button); advance(3000); fireEvent.click(button);
     expect(phase()).toBe('idle');
     press();
     expect(phase()).toBe('lift');
